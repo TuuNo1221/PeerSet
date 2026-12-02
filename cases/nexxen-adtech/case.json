@@ -1,0 +1,60 @@
+{
+  "title": "Nexxen and four small-cap advertising technology companies",
+  "valuation_date": "2026-04-30",
+  "financial_period": "FY2025",
+  "currency": "USD",
+  "size_screen": {
+    "metric": "equity market capitalization",
+    "upper_bound_usd": 2000000000,
+    "as_of": "2026-04-30",
+    "purpose": "case selection"
+  },
+  "question": "How does excluding a measurement and verification specialist change the implied value per share of Nexxen?",
+  "proposed_primary_multiple": "Enterprise value / reported gross profit",
+  "valuation_note": "Review cost classification and gross versus net presentation before comparing gross profit. Treat contribution excluding traffic acquisition costs as a separate metric. Check share classes and noncontrolling interests for double counting in enterprise value.",
+  "companies": [
+    {
+      "ticker": "NEXN",
+      "name": "Nexxen International",
+      "role": "issuer",
+      "rationale": "Operates advertising technology for both advertisers and publishers.",
+      "annual_filing": "https://www.sec.gov/Archives/edgar/data/1849396/000117891326000712/zk2634437.htm"
+    },
+    {
+      "ticker": "PUBM",
+      "name": "PubMatic",
+      "role": "peer",
+      "rationale": "Publisher-side overlap. Tests the value of Nexxen's supply-side business.",
+      "annual_filing": "https://www.sec.gov/Archives/edgar/data/1422930/000142293026000010/pubm-20251231.htm"
+    },
+    {
+      "ticker": "DSP",
+      "name": "Viant Technology",
+      "role": "peer",
+      "rationale": "Advertiser-side overlap. Tests the value of Nexxen's demand-side business.",
+      "annual_filing": "https://www.sec.gov/Archives/edgar/data/1828791/000182879126000019/dsp-20251231.htm"
+    },
+    {
+      "ticker": "CRTO",
+      "name": "Criteo",
+      "role": "peer",
+      "rationale": "Performance and retail media overlap. Commerce exposure changes the customer and channel mix.",
+      "annual_filing": "https://www.sec.gov/Archives/edgar/data/1576427/000157642726000014/crto-20251231.htm"
+    },
+    {
+      "ticker": "DV",
+      "name": "DoubleVerify",
+      "role": "peer",
+      "rationale": "Measurement and verification overlap. Tests whether an adjacent software business belongs in a platform valuation.",
+      "annual_filing": "https://www.sec.gov/Archives/edgar/data/1819928/000110465926020499/dv-20251231x10k.htm"
+    }
+  ],
+  "weakest_match_hypothesis": "DV",
+  "scenarios": [
+    "all four",
+    "exclude PUBM",
+    "exclude DSP",
+    "exclude CRTO",
+    "exclude DV"
+  ]
+}

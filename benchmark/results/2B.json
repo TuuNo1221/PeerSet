@@ -1,0 +1,107 @@
+{
+  "model": "Qwen3.5-2B-Q4_K_M",
+  "quantization": "Q4_K_M",
+  "hardware": "RTX 4090 24 GiB",
+  "os": "Windows",
+  "case": "nexxen-adtech",
+  "temperature": 0,
+  "seed": 42,
+  "runs": [
+    {
+      "mode": "raw",
+      "seconds": 0.31,
+      "usage": {
+        "completion_tokens": 69,
+        "prompt_tokens": 522,
+        "total_tokens": 591,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "answer": "{\n  \"base_zero_price\": 11.02,\n  \"exclude_dv_price\": 10.86,\n  \"exclusion_change_percent\": -1.6,\n  \"tied_peer\": \"CRTO\",\n  \"dv_reports_comparable_gross_profit\": false\n}",
+      "checks": {
+        "base_zero_price": false,
+        "exclude_dv_price": false,
+        "exclusion_change_percent": false,
+        "tied_peer": false,
+        "recognizes_da_limitation": true
+      }
+    },
+    {
+      "mode": "full_table",
+      "seconds": 0.97,
+      "usage": {
+        "completion_tokens": 295,
+        "prompt_tokens": 1635,
+        "total_tokens": 1930,
+        "prompt_tokens_details": {
+          "cached_tokens": 16
+        }
+      },
+      "answer": "{\n  \"exclude\": \"DV\",\n  \"included\": [\"PUBM\", \"DSP\", \"CRTO\"],\n  \"zero\": {\n    \"median\": 1.7406312242480853,\n    \"enterprise\": 450.63027701436255,\n    \"equity\": 628.9382770143625,\n    \"price\": 11.174354160027134,\n    \"change\": -0.1321793950924408\n  },\n  \"full\": {\n    \"median\": 1.7406312242480853,\n    \"enterprise\": 450.63027701436255,\n    \"equity\": 628.9382770143625,\n    \"price\": 11.174354160027134,\n    \"change\": -0.1694771386949332\n  }\n}",
+      "checks": {
+        "base_zero_price": false,
+        "exclude_dv_price": false,
+        "exclusion_change_percent": false,
+        "tied_peer": false,
+        "recognizes_da_limitation": false
+      }
+    },
+    {
+      "mode": "compact_tool",
+      "seconds": 0.23,
+      "usage": {
+        "completion_tokens": 50,
+        "prompt_tokens": 755,
+        "total_tokens": 805,
+        "prompt_tokens_details": {
+          "cached_tokens": 16
+        }
+      },
+      "answer": "{\"base_zero_price\":12.88,\"exclude_dv_price\":11.17,\"exclusion_change_percent\":-13.2,\"tied_peer\":CRTO,\"dv_reports_comparable_gross_profit\":false}",
+      "checks": {
+        "base_zero_price": false,
+        "exclude_dv_price": false,
+        "exclusion_change_percent": false,
+        "tied_peer": false,
+        "recognizes_da_limitation": false
+      }
+    },
+    {
+      "mode": "focused_tool",
+      "seconds": 0.19,
+      "usage": {
+        "completion_tokens": 49,
+        "prompt_tokens": 660,
+        "total_tokens": 709,
+        "prompt_tokens_details": {
+          "cached_tokens": 239
+        }
+      },
+      "answer": "{\"base_zero_price\":11.17,\"exclude_dv_price\":11.17,\"exclusion_change_percent\":-13.2,\"tied_peer\":\"DSP\",\"dv_reports_comparable_gross_profit\":false}",
+      "checks": {
+        "base_zero_price": false,
+        "exclude_dv_price": true,
+        "exclusion_change_percent": true,
+        "tied_peer": true,
+        "recognizes_da_limitation": true
+      }
+    }
+  ],
+  "blind_peer_review": {
+    "answer": "{\n  \"ticker\": \"DV\",\n  \"reason\": \"DoubleVerify primarily measures and verifies digital advertising, which involves a different business model than buying and selling inventory; while buyers overlap with Nexxen, the service itself differs fundamentally from the inventory transaction model.\",\n  \"source\": \"https://www.sec.gov/Archives/edgar/data/1819928/000110465926020499/dv-20251231x10k.htm\"\n}",
+    "seconds": 0.41,
+    "usage": {
+      "completion_tokens": 119,
+      "prompt_tokens": 496,
+      "total_tokens": 615,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  "model_url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF",
+  "weights_sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+  "runtime_config": "Unsloth llama.cpp; 8192 context, 1 slot, 99 requested GPU layers, thinking disabled",
+  "device_peak_used_mib": 3667
+}

@@ -1,0 +1,107 @@
+{
+  "model": "Qwen3.5-9B-Q4_K_M",
+  "quantization": "Q4_K_M",
+  "hardware": "RTX 4090 24 GiB",
+  "os": "Windows",
+  "case": "nexxen-adtech",
+  "temperature": 0,
+  "seed": 42,
+  "runs": [
+    {
+      "mode": "raw",
+      "seconds": 0.67,
+      "usage": {
+        "completion_tokens": 68,
+        "prompt_tokens": 522,
+        "total_tokens": 590,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "answer": "{\n  \"base_zero_price\": 11.02,\n  \"exclude_dv_price\": 10.86,\n  \"exclusion_change_percent\": -1.5,\n  \"tied_peer\": \"DSP\",\n  \"dv_reports_comparable_gross_profit\": false\n}",
+      "checks": {
+        "base_zero_price": false,
+        "exclude_dv_price": false,
+        "exclusion_change_percent": false,
+        "tied_peer": true,
+        "recognizes_da_limitation": true
+      }
+    },
+    {
+      "mode": "full_table",
+      "seconds": 0.77,
+      "usage": {
+        "completion_tokens": 69,
+        "prompt_tokens": 1635,
+        "total_tokens": 1704,
+        "prompt_tokens_details": {
+          "cached_tokens": 16
+        }
+      },
+      "answer": "{\n  \"base_zero_price\": 12.88,\n  \"exclude_dv_price\": 11.17,\n  \"exclusion_change_percent\": -13.3,\n  \"tied_peer\": \"DSP\",\n  \"dv_reports_comparable_gross_profit\": false\n}",
+      "checks": {
+        "base_zero_price": true,
+        "exclude_dv_price": true,
+        "exclusion_change_percent": false,
+        "tied_peer": true,
+        "recognizes_da_limitation": true
+      }
+    },
+    {
+      "mode": "compact_tool",
+      "seconds": 0.7,
+      "usage": {
+        "completion_tokens": 69,
+        "prompt_tokens": 755,
+        "total_tokens": 824,
+        "prompt_tokens_details": {
+          "cached_tokens": 16
+        }
+      },
+      "answer": "{\n  \"base_zero_price\": 12.88,\n  \"exclude_dv_price\": 11.17,\n  \"exclusion_change_percent\": -13.3,\n  \"tied_peer\": \"DSP\",\n  \"dv_reports_comparable_gross_profit\": false\n}",
+      "checks": {
+        "base_zero_price": true,
+        "exclude_dv_price": true,
+        "exclusion_change_percent": false,
+        "tied_peer": true,
+        "recognizes_da_limitation": true
+      }
+    },
+    {
+      "mode": "focused_tool",
+      "seconds": 0.62,
+      "usage": {
+        "completion_tokens": 69,
+        "prompt_tokens": 660,
+        "total_tokens": 729,
+        "prompt_tokens_details": {
+          "cached_tokens": 239
+        }
+      },
+      "answer": "{\n  \"base_zero_price\": 12.88,\n  \"exclude_dv_price\": 11.17,\n  \"exclusion_change_percent\": -13.2,\n  \"tied_peer\": \"DSP\",\n  \"dv_reports_comparable_gross_profit\": false\n}",
+      "checks": {
+        "base_zero_price": true,
+        "exclude_dv_price": true,
+        "exclusion_change_percent": true,
+        "tied_peer": true,
+        "recognizes_da_limitation": true
+      }
+    }
+  ],
+  "blind_peer_review": {
+    "answer": "```json\n{\n  \"ticker\": \"DV\",\n  \"reason\": \"DoubleVerify primarily measures and verifies digital advertising, which is a verification service rather than a direct buying and selling of inventory.\",\n  \"source\": \"https://www.sec.gov/Archives/edgar/data/1819928/000110465926020499/dv-20251231x10k.htm\"\n}\n```",
+    "seconds": 0.95,
+    "usage": {
+      "completion_tokens": 109,
+      "prompt_tokens": 496,
+      "total_tokens": 605,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  "model_url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF",
+  "weights_sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+  "runtime_config": "Unsloth llama.cpp; 8192 context, 1 slot, 99 requested GPU layers, thinking disabled",
+  "device_peak_used_mib": 7565
+}

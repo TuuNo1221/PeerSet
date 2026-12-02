@@ -1,0 +1,72 @@
+{
+  "NEXN": {
+    "price": 7.34,
+    "shares": 56.284083,
+    "debt": 0,
+    "nci": 0,
+    "cash": 133.308,
+    "investments": 45,
+    "gp": 258.889,
+    "unallocated": 0,
+    "note": "Ordinary shares excluding treasury. Equity investment in V carried at $45m is treated as non-operating at book value; strategically connected to the platform. Review its value separately.",
+    "locator": "20-F cover; statements of financial position; Item 5 gross profit reconciliation; Note 18 investment in shares.",
+    "evidence": "Nexxen serves brands, agencies and publishers. Its annual report identifies Viant on the demand side and PubMatic on the supply side.",
+    "price_url": "https://chartexchange.com/symbol/nasdaq-nexn/historical/"
+  },
+  "PUBM": {
+    "price": 9.78,
+    "shares": 46.887,
+    "debt": 0,
+    "nci": 0,
+    "cash": 145.518,
+    "investments": 0,
+    "gp": 179.841,
+    "unallocated": 0,
+    "note": "Class A plus B: 38.624m + 8.263m. Both classes participate in the equity value.",
+    "locator": "10-K consolidated balance sheets p.65; statements of operations p.66; Item 1 business.",
+    "evidence": "PubMatic helps publishers sell ad inventory. It captures Nexxen’s publisher-side exposure but offers less representation of its advertiser-side business.",
+    "price_url": "https://www.quiverquant.com/stock/PUBM/historical-prices/"
+  },
+  "DSP": {
+    "price": 10.86,
+    "shares": 63.310414,
+    "debt": 0,
+    "nci": 0,
+    "cash": 191.151,
+    "investments": 0,
+    "gp": 157.585,
+    "unallocated": 0,
+    "note": "17.593198m Class A plus 45.717216m exchangeable LLC units. This prices the full operating equity; adding the book noncontrolling interest again would double count it. Tax receivable agreement excluded from funded debt.",
+    "locator": "10-K consolidated balance sheets p.82; MD&A gross profit; Note on noncontrolling interests and exchange rights.",
+    "evidence": "Viant’s platform lets advertisers buy media. That overlaps Nexxen’s demand side; it is less representative of publisher monetization.",
+    "price_url": "https://chartexchange.com/symbol/nasdaq-dsp/historical/"
+  },
+  "CRTO": {
+    "price": 18.94,
+    "shares": 51.151866,
+    "debt": 0,
+    "nci": 36.519,
+    "cash": 342.038,
+    "investments": 46.742,
+    "gp": 1049.38,
+    "unallocated": 0,
+    "note": "One ADS per ordinary share. Marketable investments include $23.242m current and $23.500m noncurrent. NCI uses book value. The $11.360m financial liability is a derivative; the credit facilities were undrawn.",
+    "locator": "10-K consolidated balance sheets F-5; statements of income F-6; Notes 4 and 10.",
+    "evidence": "Criteo earns revenue in retail and performance media. Its commerce exposure changes the customer mix; its contribution ex-TAC measure differs from gross profit.",
+    "price_url": "https://finance.yahoo.com/quote/CRTO/history/"
+  },
+  "DV": {
+    "price": 11.02,
+    "shares": 161.9,
+    "debt": 0,
+    "nci": 0,
+    "cash": 259.038,
+    "investments": 0,
+    "gp": 614.792,
+    "unallocated": 56.579,
+    "note": "FY2025 revenue $748.291m less stated cost $133.499m = $614.792m before D&A. Stress zero and all $56.579m of company D&A in cost of revenue. Both endpoints are assumptions. Finance and operating leases excluded under the common ex-lease convention.",
+    "locator": "10-K consolidated balance sheets p.68; statements of operations p.69; Note 2 cost of revenue policy.",
+    "evidence": "DoubleVerify primarily measures and verifies digital advertising. Buyers overlap with Nexxen, but the service differs from buying and selling inventory.",
+    "price_url": "https://chartexchange.com/symbol/nyse-dv/historical/"
+  }
+}
