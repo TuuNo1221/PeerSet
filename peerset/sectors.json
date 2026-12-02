@@ -1,0 +1,85 @@
+{
+  "adtech": {
+    "name": "Advertising technology",
+    "description": "Platforms for buying, selling and measuring digital advertising.",
+    "issuer": "NEXN",
+    "companies": [
+      [
+        "NEXN",
+        "Nexxen International",
+        1849396,
+        "Integrated ad platform"
+      ],
+      [
+        "PUBM",
+        "PubMatic",
+        1422930,
+        "Supply-side platform"
+      ],
+      [
+        "DSP",
+        "Viant Technology",
+        1828791,
+        "Demand-side platform"
+      ],
+      [
+        "CRTO",
+        "Criteo",
+        1576427,
+        "Commerce media"
+      ],
+      [
+        "MGNI",
+        "Magnite",
+        1595974,
+        "Supply-side platform"
+      ]
+    ],
+    "retired": [
+      {
+        "ticker": "DV",
+        "name": "DoubleVerify",
+        "date": "2026-11-30",
+        "reason": "Acquisition completed. Historical peer only.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1819928/000110465926132642/tm2630612d1_8k.htm"
+      }
+    ]
+  },
+  "cybersecurity": {
+    "name": "Cybersecurity software",
+    "description": "Cloud, network and identity security vendors.",
+    "companies": [
+      [
+        "CRWD",
+        "CrowdStrike",
+        1535527,
+        "Endpoint security"
+      ],
+      [
+        "PANW",
+        "Palo Alto Networks",
+        1327567,
+        "Network security"
+      ],
+      [
+        "FTNT",
+        "Fortinet",
+        1262039,
+        "Network security"
+      ],
+      [
+        "ZS",
+        "Zscaler",
+        1713683,
+        "Cloud security"
+      ],
+      [
+        "OKTA",
+        "Okta",
+        1660134,
+        "Identity security"
+      ]
+    ],
+    "retired": []
+  }
+}

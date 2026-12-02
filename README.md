@@ -1,6 +1,41 @@
 # PeerSet
 
-**What happens to a valuation when the weakest comparable drops out?** PeerSet builds a trading-comps workbook and one editable PowerPoint slide for one issuer and four peers. An analyst can defend the roster from filings, change the inputs, and see which part of the conclusion depends on a single company. A small local model can query the same calculations over MCP.
+**A local research desk for US-listed advertising technology and cybersecurity companies.** Follow delayed market prices, see which company just filed, compare reported revenue growth and revisit exactly what the desk showed at the last refresh. For advertising technology, take the same snapshot into a Nexxen trading-comps workbook and an editable PowerPoint slide.
+
+![Advertising technology research desk, December 2 2026](examples/sector-desk.png)
+
+## Open the live desk
+
+From the project root, run the following with Python 3.10 or later. On Windows you can also double-click **Start PeerSet.cmd**. The dashboard uses the Python standard library and public data endpoints. Keep the server running while using the browser. The default address is `http://127.0.0.1:8765`.
+
+```sh
+python -m peerset dashboard --open
+```
+
+1. Choose **Advertising technology** or **Cybersecurity software**. The first visit collects the watchlist. **Refresh data** checks it on demand. Auto refresh checks the visible, latest view every five minutes.
+2. Compare session returns and relative performance over five sessions, one month or three months. Select a ticker to inspect its most recent tagged USD revenue, reporting period, same-period year-over-year change and filing. Follow the filing wire to EDGAR.
+3. Use **Snapshot** to review a previous observation. **Since the previous refresh** lists changes in closes, tracked filings and reported revenue. Each sector keeps its latest 30 snapshots in SQLite. A failed provider refresh retains available values with their original retrieval time and a cached label.
+4. In **Nexxen valuation**, choose a peer to exclude. The download includes Excel, one PowerPoint slide and the exact source snapshot used. The default exclusion is Criteo because its commerce mix differs from Nexxen's integrated platform. Magnite covers publisher and connected-TV exposure. DoubleVerify's November 30 acquisition moved it to historical coverage. [DoubleVerify closing filing](https://www.sec.gov/Archives/edgar/data/1819928/000110465926132642/tm2630612d1_8k.htm) · [Magnite FY2025 10-K](https://www.sec.gov/Archives/edgar/data/1595974/000159597426000007/mgni-20251231.htm)
+
+**Dates and scope.** Yahoo Finance supplies the most recent regular-session trade it reports and daily price history. The trade may be delayed. To avoid partial bars, the current UTC day's close becomes eligible after 21:15 UTC. Returns use closing prices and exclude dividends. The chart uses common sessions among successfully fetched series sharing the newest close date. SEC submissions supply the latest tracked forms, including earnings and current reports. Company Facts supplies tagged USD revenue. The latest tagged financial period may precede a newer earnings release, particularly for foreign issuers. Each number links to its own source.
+
+Live ad-tech valuation uses the selected snapshot's aligned closing prices with **FY2025** gross profit, economic shares and capital structure. New quarterly revenue is available for research. It does not replace the reviewed valuation inputs. Mixed dates, cached prices after a failed fetch, a split since the share-count date or a close over five calendar days old block new exports. Cybersecurity currently supports the market monitor, filing wire, financials and change history.
+
+### CLI and MCP
+
+```sh
+python -m peerset sector adtech --refresh
+python -m peerset sector cybersecurity --refresh
+python -m peerset sector adtech
+```
+
+Set `PEERSET_USER_AGENT` to an identifying application and contact address for SEC requests. Set `PEERSET_SECTOR_DB` to an absolute database path to share snapshots across dashboard, CLI and MCP clients launched from different directories. The default is `build/sector.sqlite3` under the working directory. The browser talks only to the local server. A new installation needs internet access for its first refresh. [SEC API documentation](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+
+Small models can call `sector_brief(sector="adtech", refresh=true)` for a compact, dated brief, then `sector_comps(snapshot=…, exclude="CRTO")` for a paired comparison. The full price series stays out of the prompt. The historical workflows and original small-model benchmark below use the frozen April case.
+
+## Historical valuation case
+
+**What happens to a valuation when the weakest comparable drops out?** The original case lets an analyst defend each inclusion, edit the inputs and measure how much the peer choice changes the result.
 
 [Open the Excel model](examples/nexxen/valuation.xlsx) · [Open the valuation slide](examples/nexxen/valuation.pptx) · [Inspect the case inputs](cases/nexxen-adtech/inputs.json)
 

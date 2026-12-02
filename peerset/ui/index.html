@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#132a32" />
+    <title>PeerSet · Sector research</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell mast">
+        <a class="brand" href="/" aria-label="PeerSet home"
+          ><i aria-hidden="true">▥</i>PeerSet</a
+        ><span class="mastname">Research desk</span
+        ><span class="mastend">US equities <b> / </b> USD</span>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="tools">
+        <label
+          >Coverage
+          <select id="sector" aria-label="Sector">
+            <option value="adtech">Advertising technology</option>
+            <option value="cybersecurity">Cybersecurity software</option>
+          </select></label
+        >
+        <div class="actions">
+          <label class="auto"
+            ><input type="checkbox" id="auto" checked /> Auto · 5 min</label
+          ><button id="refresh" class="primary">↻ &nbsp; Refresh data</button>
+        </div>
+      </div>
+      <div class="title">
+        <div>
+          <p class="eyebrow">Sector monitor</p>
+          <h1 id="title">Advertising technology</h1>
+          <p id="description"></p>
+        </div>
+        <label class="snapshot"
+          >Snapshot<select id="history" aria-label="Snapshot history">
+            <option>Loading…</option>
+          </select></label
+        >
+      </div>
+      <p id="status" role="status" aria-live="polite">
+        Connecting to the research desk…
+      </p>
+      <div id="content" hidden>
+        <section class="stats" aria-label="Sector summary">
+          <div><small>Coverage</small><strong id="coverage"></strong></div>
+          <div>
+            <small>Median session return</small><strong id="median"></strong>
+          </div>
+          <div>
+            <small>Largest session gain</small><strong id="leader"></strong>
+          </div>
+          <div>
+            <small>Latest market close</small><strong id="asof"></strong>
+          </div>
+        </section>
+        <div class="grid">
+          <section class="panel chart">
+            <div class="panelhead">
+              <div>
+                <h2>Relative performance</h2>
+                <p>Price return from the first common close</p>
+              </div>
+              <div id="periods" class="switch">
+                <button data-n="6">5D</button
+                ><button data-n="22" aria-pressed="true">1M</button
+                ><button data-n="64">3M</button>
+              </div>
+            </div>
+            <canvas
+              id="plot"
+              role="img"
+              aria-label="Comparative price return by session"
+            ></canvas>
+            <div id="legend" class="legend"></div>
+          </section>
+          <section class="panel feed">
+            <div class="panelhead">
+              <div>
+                <h2>Filing wire</h2>
+                <p>Latest disclosures on EDGAR</p>
+              </div>
+              <span class="sectionmark">SEC</span>
+            </div>
+            <div id="wire"></div>
+          </section>
+        </div>
+        <section class="panel coverage">
+          <div class="panelhead">
+            <div>
+              <h2>Coverage universe</h2>
+              <p>Select a company for its operating results and filings.</p>
+            </div>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Last trade</th>
+                  <th>Closing price</th>
+                  <th>1D return</th>
+                  <th>Revenue YoY</th>
+                  <th>EV / FY25 GP</th>
+                </tr>
+              </thead>
+              <tbody id="companies"></tbody>
+            </table>
+          </div>
+        </section>
+        <div class="grid lower">
+          <section class="panel" id="detail"></section>
+          <section class="panel" id="valuation"></section>
+        </div>
+        <section class="panel" id="changes"></section>
+        <section class="retired" id="retired"></section>
+      </div>
+      <footer>
+        PeerSet
+        <span
+          >Delayed market prices · Yahoo Finance &nbsp; / &nbsp; Filings and
+          reported revenue · SEC EDGAR</span
+        >
+      </footer>
+    </main>
+  </body>
+</html>

@@ -188,6 +188,8 @@ def slide(case, target, path):
         "notes":"Verify Valuation!B8:H12, Build!B8:I12 and Inputs!B8:J12. The Evidence tab contains source links. "
                 + " ".join(c.ticker+" "+c.annual_filing+" "+c.price_url for c in case.companies)
     }
+    if not any(c.unallocated for c in case.companies):
+        values["basis"] = f"Gross profit, shares and the enterprise-value bridge use {case.meta['financial_period']} financials. Prices use the displayed market date."
     if case.meta.get("workbook_overrides"):
         values["footer"] = f"PeerSet   |   {case.meta['valuation_date']} case with analyst overrides   |   Revised inputs on Evidence   |   USD"
         values["reference"] = f"{case.issuer.ticker} price input   ${case.issuer.price:.2f}"

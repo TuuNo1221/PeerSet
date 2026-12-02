@@ -17,8 +17,25 @@ def main():
     export.add_argument("--exclude", help="Choose the peer highlighted in the slide")
     export.add_argument("--workbook", type=Path, help="Read edited numeric inputs from an existing PeerSet workbook")
     commands.add_parser("mcp", help="Serve local tools on stdio")
+    dashboard = commands.add_parser("dashboard", help="Open the live sector research dashboard")
+    dashboard.add_argument("--port", type=int, default=8765)
+    dashboard.add_argument("--open", action="store_true", help="Open in your browser")
+    sector = commands.add_parser("sector", help="Refresh or inspect a sector snapshot")
+    sector.add_argument("sector_id", choices=["adtech","cybersecurity"])
+    sector.add_argument("--refresh", action="store_true")
     args = parser.parse_args()
     try:
+        if args.command == "dashboard":
+            from .dashboard import serve_dashboard
+            return serve_dashboard(args.port,args.open)
+        if args.command == "sector":
+            from .sector import SectorStore, market_summary
+            store = SectorStore()
+            snap = store.refresh(args.sector_id) if args.refresh else store.read(args.sector_id)
+            if not snap:
+                raise ValueError("No saved sector snapshot. Run with --refresh.")
+            print(json.dumps(market_summary(snap),indent=2))
+            return
         case = load_case(args.case)
         if args.command == "mcp":
             from .server import serve
