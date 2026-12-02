@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Stock comparison · PeerSet</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/compare.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="mast shell">
+        <a class="brand" href="/"><i aria-hidden="true">▥</i>PeerSet</a
+        ><span class="mastname">Research desk</span
+        ><a class="mastend" href="/">Sector monitor ↗</a>
+      </div>
+    </header>
+    <main class="shell">
+      <form class="ticker-search" id="lookup">
+        <label for="ticker">Compare a stock</label
+        ><input
+          id="ticker"
+          placeholder="AAPL, BRK.B, 0700.HK…"
+          required
+          maxlength="40"
+          autocomplete="off"
+          spellcheck="false"
+        /><button class="primary" id="go">Find peers →</button>
+      </form>
+      <div class="title">
+        <div>
+          <p class="eyebrow">Automatic trading comparables</p>
+          <h1 id="heading">Stock comparison</h1>
+          <p id="subtitle">Enter a listing to find its closest peers.</p>
+        </div>
+      </div>
+      <p id="status" role="status"></p>
+      <div id="choices" class="detail-links"></div>
+      <div id="content" hidden>
+        <section class="stats">
+          <div><small>Issuer quote</small><strong id="quote"></strong></div>
+          <div><small>Peer median</small><strong id="median"></strong></div>
+          <div><small>Implied price</small><strong id="implied"></strong></div>
+          <div><small>Selected peers</small><strong id="count"></strong></div>
+        </section>
+        <section class="panel compare-panel">
+          <div class="panelhead">
+            <div>
+              <h2>Trading comparison</h2>
+              <p id="basis"></p>
+            </div>
+            <a class="download" id="export">Excel + slide ↓</a>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Listing</th>
+                  <th>Price</th>
+                  <th>Size vs issuer</th>
+                  <th>P/E · TTM</th>
+                  <th>P/S · TTM</th>
+                  <th>P/B · FQ</th>
+                  <th>Revenue growth · TTM</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <div class="grid lower">
+          <section class="panel">
+            <h2>Why these peers?</h2>
+            <div id="reasons"></div>
+          </section>
+          <section class="panel">
+            <h2>Exclusion sensitivity</h2>
+            <p id="weak"></p>
+            <div id="scenarios"></div>
+            <p id="limits"></p>
+          </section>
+        </div>
+      </div>
+      <footer>
+        PeerSet <span>Global equity screening · TradingView</span>
+      </footer>
+    </main>
+  </body>
+</html>

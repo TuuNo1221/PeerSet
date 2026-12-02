@@ -8,11 +8,14 @@ from urllib.parse import parse_qs, urlsplit
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from .export import export_case
+from .discovery import Ambiguous, compare_ticker
+from .peer_export import export_report
 from .market import SECTORS
 from .sector import SectorStore, valuation_case, valuation_view
 
 STATIC = Path(__file__).with_name("ui")
 ASSETS = {"/": ("index.html","text/html"), "/app.js": ("app.js","text/javascript"),
+          "/compare": ("compare.html","text/html"), "/compare.js": ("compare.js","text/javascript"),
           "/styles.css": ("styles.css","text/css")}
 
 
@@ -49,6 +52,15 @@ def make_handler(store):
                     return self.send_data(200,(STATIC/file).read_bytes(),mime)
                 if method == "GET" and url.path == "/api/sectors":
                     return self.send_data(200, {k:v["name"] for k,v in SECTORS.items()})
+                if url.path == "/api/compare" and method == "POST":
+                    return self.send_data(200,store.save_comparison(compare_ticker(args.get("ticker",""))))
+                if method == "GET" and url.path in ("/api/comparison","/api/comparison/export"):
+                    record=store.comparison(args.get("id",""))
+                    if not record:
+                        return self.send_data(404,{"error":"Saved comparison expired. Run the ticker again."})
+                    if url.path.endswith("/export"):
+                        return self.send_data(200,export_report(record),"application/zip","PeerSet-comparison.zip")
+                    return self.send_data(200,record)
                 if url.path == "/api/refresh" and method == "POST":
                     snap = store.refresh(sector)
                 elif url.path == "/api/snapshot" and method == "GET":
@@ -74,6 +86,8 @@ def make_handler(store):
                         return self.send_data(404,{"error":"Snapshot expired."})
                     return self.send_data(200, {"snapshot":None, "history":[]})
                 return self.send_data(200, {"snapshot":snap,"history":store.history(sector),"valuation":valuation_view(snap)})
+            except Ambiguous as exc:
+                return self.send_data(409,{"error":str(exc),"choices":exc.choices})
             except (ValueError, KeyError) as exc:
                 return self.send_data(400,{"error":str(exc)})
 

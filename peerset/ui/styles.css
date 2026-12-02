@@ -537,3 +537,44 @@ footer span {
     font-size: 17px;
   }
 }
+.ticker-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 0;
+  border-bottom: 1px solid #cbd4ce;
+}
+.ticker-search label {
+  font-weight: 650;
+}
+.ticker-search input {
+  padding: 8px 11px;
+  width: min(300px, 100%);
+  border: 1px solid #a6bab0;
+  border-radius: 4px;
+  font: inherit;
+}
+.compare-panel {
+  margin: 18px 0;
+}
+.compare-panel .download {
+  margin-top: 0;
+  white-space: nowrap;
+}
+.mastend[href] {
+  color: #e2eee9;
+}
+@media (max-width: 580px) {
+  .ticker-search {
+    gap: 7px;
+  }
+  .ticker-search label {
+    width: 100%;
+  }
+  .ticker-search input {
+    flex: 1;
+    min-width: 0;
+    width: 140px;
+  }
+}

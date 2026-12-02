@@ -11,6 +11,18 @@ def serve(case):
     server = FastMCP("PeerSet")
 
     @server.tool()
+    def compare_equity(ticker: str) -> dict:
+        """Resolve a stock ticker globally, select up to four peers and return valuation and exclusion sensitivity."""
+        from .discovery import Ambiguous,compare_ticker
+        try:
+            data=compare_ticker(ticker)
+        except Ambiguous as exc:
+            return {"message":str(exc),"choices":exc.choices}
+        return {"issuer":data["issuer"]["symbol"],"currency":data["issuer"]["currency"],"checked":data["checked"],
+                "peers":[{"symbol":p["symbol"],"reason":p["reason"],"source":p["source"]} for p in data["peers"]],
+                "metric":data["metric"],"weakest":data["weakest"],"scenarios":data["scenarios"],"note":data["note"],"cautions":data["cautions"]}
+
+    @server.tool()
     def sector_brief(sector: str = "adtech", refresh: bool = False) -> dict:
         """Read a compact sector brief with dated prices, revenue and filings. Choose adtech or cybersecurity. Set refresh to retrieve public data."""
         from .sector import SectorStore, market_summary

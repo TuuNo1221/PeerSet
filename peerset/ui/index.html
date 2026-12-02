@@ -18,6 +18,19 @@
       </div>
     </header>
     <main class="shell">
+      <form class="ticker-search" action="/compare" method="get">
+        <label for="quick-ticker">Compare a stock</label>
+        <input
+          id="quick-ticker"
+          name="ticker"
+          placeholder="Ticker or exchange:ticker"
+          required
+          maxlength="40"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="primary">Find peers →</button>
+      </form>
       <div class="tools">
         <label
           >Coverage

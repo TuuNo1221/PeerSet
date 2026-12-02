@@ -27,7 +27,7 @@ class StdioTests(unittest.TestCase):
                 await client.initialize()
                 listing = await client.list_tools()
                 self.assertEqual({t.name for t in listing.tools},
-                                 {"get_peer_evidence", "run_comps", "export_valuation", "sector_brief", "sector_comps"})
+                                 {"get_peer_evidence", "run_comps", "export_valuation", "sector_brief", "sector_comps","compare_equity"})
 
                 async def call(name, **params):
                     reply = await client.call_tool(name, params)

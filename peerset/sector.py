@@ -25,6 +25,7 @@ class SectorStore:
                 (id TEXT PRIMARY KEY, sector TEXT, stamp TEXT, body TEXT);
                 CREATE INDEX IF NOT EXISTS by_sector ON snapshots(sector, stamp);
                 CREATE TABLE IF NOT EXISTS refreshes (sector TEXT PRIMARY KEY, token TEXT, started REAL);
+                CREATE TABLE IF NOT EXISTS comparisons (id TEXT PRIMARY KEY, body TEXT);
             """)
 
     @contextmanager
@@ -40,6 +41,18 @@ class SectorStore:
                 row = db.execute("SELECT body FROM snapshots WHERE sector=? AND id=?", (sector, snapshot)).fetchone()
             else:
                 row = db.execute("SELECT body FROM snapshots WHERE sector=? ORDER BY stamp DESC, rowid DESC LIMIT 1", (sector,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def save_comparison(self, report):
+        record = dict(report,id=uuid4().hex)
+        with self.connect() as db:
+            db.execute("INSERT INTO comparisons VALUES (?,?)",(record["id"],json.dumps(record,allow_nan=False)))
+            db.execute("DELETE FROM comparisons WHERE rowid NOT IN (SELECT rowid FROM comparisons ORDER BY rowid DESC LIMIT 50)")
+        return record
+
+    def comparison(self, identifier):
+        with self.connect() as db:
+            row=db.execute("SELECT body FROM comparisons WHERE id=?",(identifier,)).fetchone()
         return json.loads(row[0]) if row else None
 
     def refresh(self, sector, pull=collect, cooldown=60):

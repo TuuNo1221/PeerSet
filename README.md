@@ -1,6 +1,21 @@
 # PeerSet
 
-**A local research desk for US-listed advertising technology and cybersecurity companies.** Follow delayed market prices, see which company just filed, compare reported revenue growth and revisit exactly what the desk showed at the last refresh. For advertising technology, take the same snapshot into a Nexxen trading-comps workbook and an editable PowerPoint slide.
+**Enter a stock ticker to select four peers and compare valuations.** The global ticker search works alongside the US advertising technology and cybersecurity watchlists. Each comparison includes peer-selection evidence, a leave-one-out valuation, an editable Excel workbook and one PowerPoint slide.
+
+## Compare a ticker
+
+Run `python -m peerset dashboard --open`, enter a symbol in **Compare a stock**, and select **Find peers**. Try `JPM`, `BRK.B`, `NEXN`, or `0700.HK`. An exchange-qualified symbol such as `HKEX:700` selects the exact listing. Bare symbols prefer a US equity listing, then a primary listing. Ambiguous matches offer a choice. Coverage depends on the provider's listed common equities and depositary receipts.
+
+```sh
+python -m peerset compare JPM --out build/JPM.zip
+```
+
+- **Selection.** The global screener supplies candidates in the same industry. PeerSet samples up to 32 listings on either side of the issuer’s size in its listing market and globally. Reviewed peers in PeerSet's two coverage groups take priority. The shortlist favors similar capitalization, revenue growth, margin and geography. Financial firms receive an extra home-country preference. Shared terms in available business profiles help rank up to 12 distinct candidates. Review the reasons and source links for the final four. Missing profile text leaves the quantitative ranking available.
+- **Comparison.** The tool selects a positive multiple available for the issuer and the largest number of selected peers. Ties favor trailing P/E for operating firms and quarterly P/B for financial firms. The comparison scales the issuer quote by the peer median divided by the issuer multiple. The median needs two usable peers. Prices stay in the issuer's trading unit. Price timestamps are displayed for each listing. [Provider financial metric definitions](https://www.tradingview.com/support/solutions/43000564727-what-financial-data-is-available-in-pine/)
+- **Sensitivity and limits.** Every exclusion is recalculated. The last-ranked peer is flagged, alongside size mismatches, cross-market exposure and unusually wide multiple spreads. Stale candidates, duplicate listings and unavailable multiples reduce coverage. Multi-business issuers may have weak industry matches even when four names qualify.
+- **Export and replay.** The Excel workbook, PowerPoint slide and JSON snapshot come from the displayed run. Edit the price or input multiples on the Comparison worksheet to recalculate the workbook. The browser saves the last 50 comparisons locally. Reopen a saved result with its URL or resubmit the ticker for fresh inputs. The MCP tool is `compare_equity(ticker="JPM")`.
+
+Global ticker lookup requires access to TradingView's public screener and depends on its availability and coverage. The existing sector desk continues to use Yahoo Finance and SEC EDGAR. The historical Nexxen case keeps its reviewed EV/gross-profit methodology.
 
 ![Advertising technology research desk, December 2 2026](examples/sector-desk.png)
 

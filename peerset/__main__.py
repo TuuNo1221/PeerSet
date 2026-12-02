@@ -23,8 +23,23 @@ def main():
     sector = commands.add_parser("sector", help="Refresh or inspect a sector snapshot")
     sector.add_argument("sector_id", choices=["adtech","cybersecurity"])
     sector.add_argument("--refresh", action="store_true")
+    compare = commands.add_parser("compare", help="Find peers automatically and compare a listed equity")
+    compare.add_argument("ticker")
+    compare.add_argument("--out",type=Path,help="Write the Excel, slide and snapshot as a ZIP")
     args = parser.parse_args()
     try:
+        if args.command == "compare":
+            from .discovery import Ambiguous,compare_ticker
+            from .peer_export import export_report
+            try:
+                report=compare_ticker(args.ticker)
+            except Ambiguous as exc:
+                raise ValueError(str(exc)+" "+", ".join(c["symbol"] for c in exc.choices)) from exc
+            if args.out:
+                args.out.parent.mkdir(parents=True,exist_ok=True)
+                args.out.write_bytes(export_report(report))
+            print(json.dumps(report,indent=2,allow_nan=False))
+            return
         if args.command == "dashboard":
             from .dashboard import serve_dashboard
             return serve_dashboard(args.port,args.open)
