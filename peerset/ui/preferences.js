@@ -105,7 +105,7 @@ const PeerUI = (() => {
     document.documentElement.dataset.theme = dark ? "night" : "day";
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", dark ? "#111D42" : "#2A5CE6");
+      ?.setAttribute("content", dark ? "#181818" : "#2A5CE6");
     document.dispatchEvent(new Event("peerset:theme"));
   }
   document.documentElement.lang = lang;

@@ -26,6 +26,39 @@ def sample(sector, previous=None):
 
 
 class SectorTests(unittest.TestCase):
+    def test_menu_uses_saved_comparisons_and_aligned_sector_returns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = SectorStore(Path(tmp) / "desk.sqlite3")
+            menu = store.desk_overview()
+            self.assertEqual(menu["recent"], [])
+            self.assertEqual(menu["filings"], [])
+            self.assertEqual({s["id"] for s in menu["sectors"]}, set(SECTORS))
+            self.assertTrue(all(s["median"] is None for s in menu["sectors"]))
+
+            report = dict(issuer=dict(symbol="TEST", name="Example", currency="USD"),
+                          checked=NOW.isoformat(), metric="P/E", scenarios=[], peers=[])
+            store.save_comparison(report)
+            latest = store.save_comparison(dict(report, scenarios=[dict(price=24, median=12)]))
+
+            def watchlist(sector, previous):
+                snap = sample(sector)
+                rows = snap["companies"]
+                rows[0]["status"]["quote"] = "cached"
+                rows[1]["quote"]["date"] = "2026-11-30"
+                filing = dict(url="https://example.com/filing", accession="1",
+                              form="10-Q", date="2026-12-01")
+                rows[0]["filings"] = [filing, filing]
+                return snap
+
+            store.refresh("adtech", watchlist)
+            menu = store.desk_overview()
+            self.assertEqual([r["id"] for r in menu["recent"]], [latest["id"]])
+            self.assertEqual(menu["recent"][0]["implied"], 24)
+            card = next(s for s in menu["sectors"] if s["id"] == "adtech")
+            self.assertEqual((card["close"], card["priced"]), ("2026-12-01", 3))
+            self.assertAlmostEqual(card["median"], 100 * (20 / 19 - 1))
+            self.assertEqual([f["accession"] for f in menu["filings"]], ["1"])
+
     def test_completed_close_and_latest_trade_have_separate_clocks(self):
         data = {"chart":{"result":[{"meta":{"symbol":"PUBM","currency":"USD","regularMarketPrice":25,
                           "regularMarketTime":int(NOW.timestamp())},

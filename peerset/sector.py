@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
+from statistics import median
 import sqlite3
 import time
 from uuid import uuid4
@@ -54,6 +55,43 @@ class SectorStore:
         with self.connect() as db:
             row=db.execute("SELECT body FROM comparisons WHERE id=?",(identifier,)).fetchone()
         return json.loads(row[0]) if row else None
+
+    def desk_overview(self):
+        """A local landing-page summary. Opening the menu never starts a market refresh."""
+        recent = []
+        symbols = set()
+        with self.connect() as db:
+            for (body,) in db.execute("SELECT body FROM comparisons ORDER BY rowid DESC"):
+                report = json.loads(body)
+                issuer = report["issuer"]
+                if issuer["symbol"] in symbols:
+                    continue
+                symbols.add(issuer["symbol"])
+                base = next(iter(report["scenarios"]), {})
+                recent.append(dict(id=report["id"], symbol=issuer["symbol"], name=issuer["name"],
+                                   currency=issuer["currency"], checked=report["checked"],
+                                   metric=report["metric"], median=base.get("median"),
+                                   implied=base.get("price"), count=len(report["peers"])))
+                if len(recent) == 5:
+                    break
+        sectors, filings = [], {}
+        for key, config in SECTORS.items():
+            snap = self.read(key) or {}
+            rows = snap.get("companies", [])
+            dates = [row["quote"]["date"] for row in rows if row.get("quote")]
+            latest = max(dates, default=None)
+            returns = []
+            for row in rows:
+                quote = row.get("quote") or {}
+                series = quote.get("series", [])
+                if quote.get("date") == latest and row["status"]["quote"] == "fetched" and len(series) >= 2:
+                    returns.append(100 * (series[-1][1] / series[-2][1] - 1))
+                for filing in row.get("filings") or []:
+                    filings[filing["url"]] = dict(ticker=row["ticker"], **filing)
+            sectors.append(dict(id=key, name=config["name"], tickers=[p[0] for p in config["companies"]],
+                                close=latest, priced=len(returns), median=median(returns) if returns else None))
+        wire = sorted(filings.values(), key=lambda f:(f["date"],f["accession"]), reverse=True)
+        return {"recent":recent,"sectors":sectors,"filings":wire[:5]}
 
     def refresh(self, sector, pull=collect, cooldown=60):
         old = self.read(sector)

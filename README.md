@@ -4,6 +4,8 @@
 
 ## Compare a ticker
 
+Open `/compare` for the research menu. Sector watchlists show the latest saved close, median session return and number of companies priced. Recent comparisons reopen the original valuation inputs. The filing wire links to the latest disclosures in the saved watchlists. Example tickers and watchlist shortcuts are available on the first visit.
+
 Run `python -m peerset dashboard --open`, enter a symbol in **Compare a stock**, and select **Find peers**. Try `JPM`, `BRK.B`, `NEXN`, or `0700.HK`. An exchange-qualified symbol such as `HKEX:700` selects the exact listing. Bare symbols prefer a US equity listing, then a primary listing. Ambiguous matches offer a choice. Coverage depends on the provider's listed common equities and depositary receipts.
 
 ```sh

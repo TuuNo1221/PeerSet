@@ -1,5 +1,41 @@
 // UI copy in Traditional Chinese and Simplified Chinese, keyed by its English source.
 const messages = {
+  "Research navigation": ["研究導覽", "研究导航"],
+  "Research menu": ["研究選單", "研究菜单"],
+  "Find comparable companies and see how each peer affects the valuation.": [
+    "尋找可比公司，查看每家同業對估值的影響。",
+    "查找可比公司，查看每家同业对估值的影响。",
+  ],
+  "Try a comparison": ["試算股票", "试算股票"],
+  "Sector watchlists": ["行業追蹤名單", "行业跟踪列表"],
+  "Latest saved closes": ["最近儲存的收市行情", "最近保存的收盘行情"],
+  "Recent comparisons": ["最近的估值比較", "最近的估值比较"],
+  "Reopen a valuation with its original inputs.": [
+    "重開估值，查看當時採用的數據。",
+    "重新打开估值，查看当时采用的数据。",
+  ],
+  "Latest disclosures across your watchlists.": [
+    "追蹤名單內所有公司的最新公告。",
+    "跟踪列表内所有公司的最新公告。",
+  ],
+  "Run a comparison above to save your first valuation.": [
+    "在上方輸入股票代號即可儲存首份估值。",
+    "在上方输入股票代码即可保存首份估值。",
+  ],
+  "Refresh a watchlist to see its filings here.": [
+    "更新追蹤名單後，即可在此查看公告。",
+    "刷新跟踪列表后，即可在此查看公告。",
+  ],
+  "Open watchlist to fetch prices.": [
+    "開啟追蹤名單以取得報價。",
+    "打开跟踪列表以获取报价。",
+  ],
+  "Saved data is temporarily unavailable.": [
+    "暫時無法讀取已儲存的資料。",
+    "暂时无法读取已保存的数据。",
+  ],
+  "Advertising technology →": ["廣告科技 →", "广告科技 →"],
+  "Cybersecurity software →": ["網絡安全軟件 →", "网络安全软件 →"],
   "PeerSet · Sector research": ["PeerSet · 行業研究", "PeerSet · 行业研究"],
   "Stock comparison · PeerSet": ["股票比較 · PeerSet", "股票比较 · PeerSet"],
   "Research desk": ["研究工作台", "研究工作台"],

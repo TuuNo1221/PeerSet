@@ -53,6 +53,8 @@ def make_handler(store):
                     return self.send_data(200,(STATIC/file).read_bytes(),mime)
                 if method == "GET" and url.path == "/api/sectors":
                     return self.send_data(200, {k:v["name"] for k,v in SECTORS.items()})
+                if method == "GET" and url.path == "/api/desk":
+                    return self.send_data(200,store.desk_overview())
                 if url.path == "/api/compare" and method == "POST":
                     return self.send_data(200,store.save_comparison(compare_ticker(args.get("ticker",""))))
                 if method == "GET" and url.path in ("/api/comparison","/api/comparison/export"):

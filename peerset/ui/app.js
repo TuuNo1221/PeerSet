@@ -479,4 +479,12 @@ async function openSector() {
 setInterval(() => {
   if ($("auto").checked && !pinned && !document.hidden && !busy) load(true);
 }, 300000);
+const initialSector = new URLSearchParams(location.search).get("sector");
+if (
+  Array.from($("sector").options).some(
+    (option) => option.value === initialSector,
+  )
+) {
+  $("sector").value = initialSector;
+}
 openSector();
