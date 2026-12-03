@@ -1,6 +1,5 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const colors = ["#007d70", "#ae6216", "#476cba", "#925380", "#54773a"];
 const esc = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -15,7 +14,7 @@ const pct = (n) =>
 const tone = (n) => (n > 0 ? "pos" : n < 0 ? "neg" : "");
 const day = (d) =>
   d
-    ? new Date(d + "T12:00:00Z").toLocaleDateString("en-US", {
+    ? new Date(d + "T12:00:00Z").toLocaleDateString(PeerUI.locale, {
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -53,6 +52,7 @@ async function load(refresh = false, id = null) {
   $("status").textContent = refresh
     ? "Checking market prices and SEC filings…"
     : "Reading saved snapshot…";
+  PeerUI.translate($("status"));
   try {
     const args =
       "?sector=" +
@@ -77,6 +77,7 @@ async function load(refresh = false, id = null) {
   } catch (e) {
     $("status").textContent = "Could not load this request. " + e.message;
   } finally {
+    PeerUI.translate($("status"));
     busy = false;
     for (const key of ["sector", "history", "refresh"]) $(key).disabled = false;
   }
@@ -87,7 +88,7 @@ function render() {
   const issues = rows.flatMap((r) =>
     Object.entries(r.status)
       .filter(([, x]) => x !== "fetched")
-      .map(([k, x]) => r.ticker + " " + k + " " + x),
+      .map(([k, x]) => r.ticker + " " + PeerUI.text(k) + " " + PeerUI.text(x)),
   );
   const dates = rows
       .map((r) => r.quote?.date)
@@ -243,6 +244,7 @@ function render() {
   detail();
   comps();
   draw();
+  PeerUI.translate();
 }
 function detail() {
   const r = payload.snapshot.companies.find((x) => x.ticker === chosen),
@@ -258,7 +260,7 @@ function detail() {
       ? '<div class="vrow"><span>' +
         esc(f.period) +
         " revenue</span><strong>$" +
-        f.usd_m.toLocaleString("en-US", { maximumFractionDigits: 1 }) +
+        f.usd_m.toLocaleString(PeerUI.locale, { maximumFractionDigits: 1 }) +
         "m</strong></div><p>" +
         esc(
           f.start +
@@ -283,7 +285,10 @@ function detail() {
     "</div><p>" +
     esc(
       Object.entries(r.status)
-        .map(([k, x]) => k + " " + x + " " + time(r.checked[k]))
+        .map(
+          ([k, x]) =>
+            PeerUI.text(k) + " " + PeerUI.text(x) + " " + time(r.checked[k]),
+        )
         .join(" · "),
     ) +
     "</p>";
@@ -327,6 +332,7 @@ function comps() {
   $("omit").onchange = (e) => {
     exclusion = e.target.value;
     comps();
+    PeerUI.translate($("valuation"));
   };
 }
 function draw() {
@@ -369,9 +375,10 @@ function draw() {
     )
     .join("");
   ctx.font = "11px Consolas, monospace";
-  ctx.fillStyle = "#52665e";
+  const palette = getComputedStyle(document.documentElement);
+  ctx.fillStyle = palette.getPropertyValue("--muted").trim();
   if (days.length < 2) {
-    ctx.fillText("Insufficient common market sessions.", 10, 25);
+    ctx.fillText(PeerUI.text("Insufficient common market sessions."), 10, 25);
     return;
   }
   const lines = maps.map((m) =>
@@ -390,7 +397,9 @@ function draw() {
   const y = (v) => bottom - ((v - min) / (max - min)) * (bottom - top);
   const x = (i) => left + (i / (days.length - 1)) * (right - left);
   for (let n = min; n <= max; n += step) {
-    ctx.strokeStyle = n === 0 ? "#93aaa0" : "#e0e7e2";
+    ctx.strokeStyle = palette
+      .getPropertyValue(n === 0 ? "--muted" : "--line")
+      .trim();
     ctx.beginPath();
     ctx.moveTo(left, y(n));
     ctx.lineTo(right, y(n));
@@ -398,7 +407,9 @@ function draw() {
     ctx.fillText((n > 0 ? "+" : "") + n + "%", 1, y(n) + 3);
   }
   lines.forEach((pts, j) => {
-    ctx.strokeStyle = colors[all.indexOf(rows[j])];
+    ctx.strokeStyle = palette
+      .getPropertyValue("--series" + all.indexOf(rows[j]))
+      .trim();
     ctx.lineWidth = 2;
     ctx.beginPath();
     pts.forEach((v, i) =>
@@ -412,12 +423,14 @@ function draw() {
   ctx.textAlign = "left";
   canvas.setAttribute(
     "aria-label",
-    "Price returns " +
-      days[0] +
-      " through " +
-      days.at(-1) +
-      ". " +
-      rows.map((r, i) => r.ticker + " " + pct(lines[i].at(-1))).join(", "),
+    PeerUI.text(
+      "Price returns " +
+        days[0] +
+        " through " +
+        days.at(-1) +
+        ". " +
+        rows.map((r, i) => r.ticker + " " + pct(lines[i].at(-1))).join(", "),
+    ),
   );
 }
 $("refresh").onclick = () => load(true);
@@ -448,6 +461,10 @@ $("periods").onclick = (e) => {
   }
 };
 new ResizeObserver(draw).observe($("plot"));
+document.addEventListener("peerset:theme", draw);
+document.addEventListener("peerset:language", () => {
+  if (payload && !busy) render();
+});
 async function openSector() {
   await load();
   if (

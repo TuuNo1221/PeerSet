@@ -7,7 +7,7 @@ const node = (tag, text) => {
 };
 const format = (n) =>
   Number.isFinite(n)
-    ? n.toLocaleString(undefined, { maximumFractionDigits: 2 })
+    ? n.toLocaleString(PeerUI.locale, { maximumFractionDigits: 2 })
     : "—";
 const ratio = (n) => (Number.isFinite(n) ? format(n) + "×" : "—");
 const percent = (n) =>
@@ -21,7 +21,9 @@ const source = (c) => {
   a.rel = "noopener noreferrer";
   return a;
 };
+let displayed = null;
 function render(r) {
+  displayed = r;
   const firm = r.issuer,
     unit = firm.currency || "",
     base = r.scenarios[0];
@@ -89,13 +91,16 @@ function render(r) {
   }
   el("limits").textContent = [...r.cautions, !base ? r.note : ""]
     .filter(Boolean)
+    .map(PeerUI.text)
     .join(" ");
   el("export").href = "/api/comparison/export?id=" + encodeURIComponent(r.id);
   el("content").hidden = false;
   el("ticker").value = firm.symbol;
   history.replaceState(null, "", "/compare?id=" + encodeURIComponent(r.id));
+  PeerUI.translate();
 }
 async function lookup(ticker, id) {
+  displayed = null;
   el("go").disabled = true;
   el("choices").replaceChildren();
   el("content").hidden = true;
@@ -104,6 +109,7 @@ async function lookup(ticker, id) {
   el("status").textContent = id
     ? "Opening saved comparison…"
     : "Finding the issuer, ranking peers and comparing market data…";
+  PeerUI.translate();
   try {
     const url = id
       ? "/api/comparison?id=" + encodeURIComponent(id)
@@ -126,6 +132,7 @@ async function lookup(ticker, id) {
     el("status").textContent = e.message;
   } finally {
     el("go").disabled = false;
+    PeerUI.translate();
   }
 }
 el("lookup").onsubmit = (e) => {
@@ -133,6 +140,13 @@ el("lookup").onsubmit = (e) => {
   if (!el("go").disabled) lookup(el("ticker").value.trim(), null);
 };
 const args = new URLSearchParams(location.search);
+document.addEventListener("peerset:language", () => {
+  if (displayed) {
+    const draft = el("ticker").value;
+    render(displayed);
+    el("ticker").value = draft;
+  }
+});
 if (args.has("id") || args.has("ticker")) {
   el("ticker").value = args.get("ticker") || "";
   lookup(el("ticker").value, args.get("id"));

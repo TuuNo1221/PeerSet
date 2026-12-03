@@ -3,16 +3,42 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#2A5CE6" />
     <title>Stock comparison · PeerSet</title>
+    <script src="/messages.js"></script>
+    <script src="/preferences.js"></script>
     <link rel="stylesheet" href="/styles.css" />
     <script defer src="/compare.js"></script>
   </head>
   <body>
     <header>
       <div class="mast shell">
-        <a class="brand" href="/"><i aria-hidden="true">▥</i>PeerSet</a
+        <a class="brand" href="/"
+          ><i class="sky-mark" aria-hidden="true"></i>PeerSet</a
         ><span class="mastname">Research desk</span
         ><a class="mastend" href="/">Sector monitor ↗</a>
+        <div class="preferences">
+          <label
+            ><span>Language</span
+            ><select id="language" aria-label="Language">
+              <option value="en" lang="en" translate="no">English</option>
+              <option value="zh-Hant" lang="zh-Hant" translate="no">
+                繁體中文
+              </option>
+              <option value="zh-Hans" lang="zh-Hans" translate="no">
+                简体中文
+              </option>
+            </select></label
+          >
+          <label
+            ><span>Theme</span
+            ><select id="theme" aria-label="Theme">
+              <option value="system">System</option>
+              <option value="day">Day</option>
+              <option value="night">Night</option>
+            </select></label
+          >
+        </div>
       </div>
     </header>
     <main class="shell">

@@ -15,6 +15,7 @@ from .sector import SectorStore, valuation_case, valuation_view
 
 STATIC = Path(__file__).with_name("ui")
 ASSETS = {"/": ("index.html","text/html"), "/app.js": ("app.js","text/javascript"),
+          "/messages.js": ("messages.js","text/javascript"), "/preferences.js": ("preferences.js","text/javascript"),
           "/compare": ("compare.html","text/html"), "/compare.js": ("compare.js","text/javascript"),
           "/styles.css": ("styles.css","text/css")}
 

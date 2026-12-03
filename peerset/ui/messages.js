@@ -1,0 +1,346 @@
+// UI copy in Traditional Chinese and Simplified Chinese, keyed by its English source.
+const messages = {
+  "PeerSet · Sector research": ["PeerSet · 行業研究", "PeerSet · 行业研究"],
+  "Stock comparison · PeerSet": ["股票比較 · PeerSet", "股票比较 · PeerSet"],
+  "Research desk": ["研究工作台", "研究工作台"],
+  "US equities": ["美股", "美股"],
+  "PeerSet home": ["PeerSet 首頁", "PeerSet 首页"],
+  "Sector monitor ↗": ["行業監察 ↗", "行业监测 ↗"],
+  Language: ["語言", "语言"],
+  Theme: ["外觀", "外观"],
+  System: ["跟隨系統", "跟随系统"],
+  Day: ["日間", "日间"],
+  Night: ["夜間", "夜间"],
+  "Compare a stock": ["比較股票", "比较股票"],
+  "Ticker or exchange:ticker": [
+    "股票代號或交易所:代號",
+    "股票代码或交易所:代码",
+  ],
+  "Find peers →": ["尋找可比公司 →", "查找可比公司 →"],
+  Coverage: ["覆蓋範圍", "覆盖范围"],
+  Sector: ["行業", "行业"],
+  "Advertising technology": ["廣告科技", "广告科技"],
+  "Cybersecurity software": ["網絡安全軟件", "网络安全软件"],
+  "Auto · 5 min": ["每 5 分鐘自動更新", "每 5 分钟自动更新"],
+  "↻ Refresh data": ["↻ 重新整理", "↻ 刷新数据"],
+  "Sector monitor": ["行業監察", "行业监测"],
+  Snapshot: ["資料快照", "数据快照"],
+  "Snapshot history": ["快照記錄", "快照记录"],
+  "Loading…": ["載入中…", "加载中…"],
+  "Connecting to the research desk…": [
+    "正在連接研究工作台…",
+    "正在连接研究工作台…",
+  ],
+  "Sector summary": ["行業概覽", "行业概览"],
+  "Median session return": ["單日回報中位數", "单日收益率中位数"],
+  "Largest session gain": ["單日最大升幅", "单日最大涨幅"],
+  "Latest market close": ["最近收市日", "最近收盘日"],
+  "Relative performance": ["相對表現", "相对表现"],
+  "Price return from the first common close": [
+    "以首個共同交易日的收市價計算回報",
+    "以首个共同交易日的收盘价计算收益率",
+  ],
+  "5D": ["5日", "5日"],
+  "1M": ["1個月", "1个月"],
+  "3M": ["3個月", "3个月"],
+  "Comparative price return by session": [
+    "各交易日的股價回報比較",
+    "各交易日的股价收益率比较",
+  ],
+  "Filing wire": ["最新監管公告", "最新监管公告"],
+  "Latest disclosures on EDGAR": ["EDGAR 最新披露文件", "EDGAR 最新披露文件"],
+  "Coverage universe": ["追蹤公司", "跟踪公司"],
+  "Select a company for its operating results and filings.": [
+    "選擇公司以查看業績及披露文件。",
+    "选择公司以查看业绩和披露文件。",
+  ],
+  Company: ["公司", "公司"],
+  "Last trade": ["最近成交價", "最近成交价"],
+  "Closing price": ["收市價", "收盘价"],
+  "1D return": ["單日回報", "单日收益率"],
+  "Revenue YoY": ["營收按年變動", "营收同比变动"],
+  "EV / FY25 GP": ["企業價值／2025 財年毛利", "企业价值／2025 财年毛利"],
+  "Delayed market prices · Yahoo Finance / Filings and reported revenue · SEC EDGAR":
+    [
+      "延遲行情 · Yahoo Finance ／ 公告及申報營收 · SEC EDGAR",
+      "延迟行情 · Yahoo Finance ／ 公告及披露营收 · SEC EDGAR",
+    ],
+  "Automatic trading comparables": ["自動配對可比公司", "自动匹配可比公司"],
+  "Stock comparison": ["股票比較", "股票比较"],
+  "Enter a listing to find its closest peers.": [
+    "輸入股票代號，尋找業務相近的上市公司。",
+    "输入股票代码，查找业务相近的上市公司。",
+  ],
+  "Issuer quote": ["目標公司股價", "目标公司股价"],
+  "Peer median": ["同業估值倍數中位數", "同业估值倍数中位数"],
+  "Implied price": ["隱含股價", "隐含股价"],
+  "Selected peers": ["已選可比公司", "已选可比公司"],
+  "Trading comparison": ["可比公司估值", "可比公司估值"],
+  "Excel + slide ↓": ["下載 Excel 及簡報 ↓", "下载 Excel 和演示文稿 ↓"],
+  Listing: ["上市證券", "上市证券"],
+  Price: ["股價", "股价"],
+  "Size vs issuer": ["相對目標公司的市值", "相对目标公司的市值"],
+  "P/E · TTM": ["市盈率 · 過去十二個月", "市盈率 · 过去十二个月"],
+  "P/S · TTM": ["市銷率 · 過去十二個月", "市销率 · 过去十二个月"],
+  "P/B · FQ": ["市賬率 · 最近財季", "市净率 · 最近财季"],
+  "Revenue growth · TTM": [
+    "營收增長 · 過去十二個月",
+    "营收增长 · 过去十二个月",
+  ],
+  "Why these peers?": ["為何選擇這些公司？", "为何选择这些公司？"],
+  "Exclusion sensitivity": ["剔除同業的敏感度分析", "剔除同业的敏感性分析"],
+  "Global equity screening · TradingView": [
+    "全球股票篩選 · TradingView",
+    "全球股票筛选 · TradingView",
+  ],
+  "Opening saved comparison…": [
+    "正在開啟已儲存的比較…",
+    "正在打开已保存的比较…",
+  ],
+  "Finding the issuer, ranking peers and comparing market data…": [
+    "正在查找公司、排列可比公司並比較市場數據…",
+    "正在查找公司、排列可比公司并比较市场数据…",
+  ],
+  "No qualifying peers.": [
+    "沒有符合條件的可比公司。",
+    "没有符合条件的可比公司。",
+  ],
+  "All selected peers": ["全部已選同業", "全部已选同业"],
+  "Ex {0}": ["剔除 {0}", "剔除 {0}"],
+  "{0} is the lowest-ranked selected match.": [
+    "{0} 在已選可比公司中匹配度最低。",
+    "{0} 在已选可比公司中匹配度最低。",
+  ],
+  "Retrieved {0}. Listing quotes may have different timestamps.": [
+    "資料擷取於 {0}。各證券的報價時間可能不同。",
+    "数据获取于 {0}。各证券的报价时间可能不同。",
+  ],
+  "{0} positive peer multiples. Implied price uses the issuer’s quote currency.":
+    [
+      "有 {0} 家同業的估值倍數為正。隱含股價以目標公司的報價貨幣計算。",
+      "有 {0} 家同业的估值倍数为正。隐含股价以目标公司的报价货币计算。",
+    ],
+  "P/B (quarterly)": ["市賬率（最近財季）", "市净率（最近财季）"],
+  "P/E (TTM)": ["市盈率（過去十二個月）", "市盈率（过去十二个月）"],
+  "P/S (TTM)": ["市銷率（過去十二個月）", "市销率（过去十二个月）"],
+  "Both companies are classified in {0}.": [
+    "兩家公司均屬於「{0}」行業。",
+    "两家公司均属于“{0}”行业。",
+  ],
+  "Both are in PeerSet’s reviewed {0} coverage.": [
+    "兩家公司均在 PeerSet 已核實的{0}覆蓋範圍內。",
+    "两家公司均在 PeerSet 已核实的{0}覆盖范围内。",
+  ],
+  "Market cap is {0}× the issuer's.": [
+    "其市值為目標公司的 {0} 倍。",
+    "其市值为目标公司的 {0} 倍。",
+  ],
+  "Same listing market.": ["兩者在同一市場上市。", "两者在同一市场上市。"],
+  "Listed in {0}.": ["上市市場為 {0}。", "上市市场为 {0}。"],
+  "Both profiles mention {0}.": [
+    "兩家公司的簡介均提到 {0}。",
+    "两家公司的简介均提到 {0}。",
+  ],
+  "Same industry: {0}.": ["同屬「{0}」行業。", "同属“{0}”行业。"],
+  "Shared profile terms: {0}.": [
+    "公司簡介中的共同詞彙包括 {0}。",
+    "公司简介中的共同词汇包括 {0}。",
+  ],
+  "Reviewed {0} coverage.": ["已核實的{0}覆蓋範圍。", "已核实的{0}覆盖范围。"],
+  "Fewer than four distinct, eligible peers were available.": [
+    "符合條件的獨立可比公司不足四家。",
+    "符合条件的独立可比公司不足四家。",
+  ],
+  "The set spans listing markets with potentially different pricing and accounting.":
+    [
+      "可比公司分屬不同上市市場，定價及會計準則可能有別。",
+      "可比公司分属不同上市市场，定价和会计准则可能不同。",
+    ],
+  "At least one peer differs in market capitalization by more than fourfold.": [
+    "至少一家同業與目標公司的市值相差逾四倍。",
+    "至少一家同业与目标公司的市值相差超过四倍。",
+  ],
+  "Industry classifications can group companies with different businesses. Review the linked profiles.":
+    [
+      "同一行業分類可涵蓋不同業務，請參閱連結中的公司簡介。",
+      "同一行业分类可涵盖不同业务，请参阅链接中的公司简介。",
+    ],
+  "Some peers have missing or nonpositive multiples and are excluded from the median.":
+    [
+      "部分同業的估值倍數缺失或不大於零，計算中位數時已剔除。",
+      "部分同业的估值倍数缺失或不大于零，计算中位数时已剔除。",
+    ],
+  "Positive peer multiples span {0}× to {1}×. The implied price is sensitive to this wide spread.":
+    [
+      "同業的正估值倍數介乎 {0} 至 {1} 倍，跨度較大，對隱含股價影響較大。",
+      "同业的正估值倍数介于 {0} 至 {1} 倍，跨度较大，对隐含股价影响较大。",
+    ],
+  "An implied price needs a recent issuer quote and at least two positive peer multiples on a common basis.":
+    [
+      "估算隱含股價需要目標公司的近期報價，以及至少兩家公司按同一基準計算的正估值倍數。",
+      "估算隐含股价需要目标公司的近期报价，以及至少两家公司按同一口径计算的正估值倍数。",
+    ],
+  "Choose the exchange listing for this ticker.": [
+    "請選擇此代號對應的交易所。",
+    "请选择此代码对应的交易所。",
+  ],
+  "Enter a stock ticker such as AAPL, BRK.B or HKEX:700.": [
+    "請輸入股票代號，例如 AAPL、BRK.B 或 HKEX:700。",
+    "请输入股票代码，例如 AAPL、BRK.B 或 HKEX:700。",
+  ],
+  "No covered listing for {0}. Try EXCHANGE:TICKER.": [
+    "找不到受覆蓋的證券 {0}。請嘗試「交易所:代號」。",
+    "找不到覆盖的证券 {0}。请尝试“交易所:代码”。",
+  ],
+  "Select a listed common equity or depositary receipt. Funds and derivatives use different comparisons.":
+    [
+      "請選擇上市普通股或預託證券。基金及衍生工具需採用其他比較方式。",
+      "请选择上市普通股或存托凭证。基金和衍生品需采用其他比较方式。",
+    ],
+  "The issuer lacks the industry or market capitalization needed to select peers.":
+    [
+      "缺少目標公司的行業或市值資料，無法配對同業。",
+      "缺少目标公司的行业或市值数据，无法匹配同业。",
+    ],
+  "The global equity screener is unavailable. Retry the comparison shortly.": [
+    "全球股票篩選服務暫時無法使用，請稍後重試。",
+    "全球股票筛选服务暂时不可用，请稍后重试。",
+  ],
+  "Saved comparison expired. Run the ticker again.": [
+    "已儲存的比較已過期，請重新查詢股票代號。",
+    "已保存的比较已过期，请重新查询股票代码。",
+  ],
+  "Lookup failed.": ["查詢失敗。", "查询失败。"],
+  "Failed to fetch": ["無法連接資料服務", "无法连接数据服务"],
+  "Checking market prices and SEC filings…": [
+    "正在查核市場價格及 SEC 公告…",
+    "正在查询市场价格和 SEC 公告…",
+  ],
+  "Reading saved snapshot…": ["正在讀取已儲存的快照…", "正在读取已保存的快照…"],
+  "Could not load this request. {0}": [
+    "無法載入此請求。{0}",
+    "无法加载此请求。{0}",
+  ],
+  "Latest snapshot": ["最新快照", "最新快照"],
+  "Viewing saved snapshot": ["正在檢視已儲存的快照", "正在查看已保存的快照"],
+  "Last checked": ["上次查核", "上次检查"],
+  "Market closes are over five days old": [
+    "收市價距今已超過五天",
+    "收盘价距今已超过五天",
+  ],
+  "{0} / {1} priced": ["{0}／{1} 家有報價", "{0}／{1} 家有报价"],
+  Unavailable: ["無資料", "暂无数据"],
+  quote: ["報價", "报价"],
+  revenue: ["營收", "营收"],
+  filings: ["公告", "公告"],
+  fetched: ["已更新", "已更新"],
+  cached: ["已快取", "已缓存"],
+  unavailable: ["無資料", "暂无数据"],
+  "no coverage": ["未覆蓋", "未覆盖"],
+  "Form {0} ↗": ["{0} 表格 ↗", "{0} 表格 ↗"],
+  "No disclosures available.": ["暫無披露文件。", "暂无披露文件。"],
+  "Closing filing": ["交易完成公告", "交易完成公告"],
+  "Since the previous refresh": [
+    "自上次更新以來的變動",
+    "自上次更新以来的变动",
+  ],
+  "Change tracking starts with the next refresh.": [
+    "下次更新時開始追蹤變動。",
+    "下次更新时开始跟踪变动。",
+  ],
+  "No changes to comparable closes, tracked filings or reported revenue in the available feeds.":
+    [
+      "現有資料顯示，同業收市價、追蹤公告及申報營收均無變動。",
+      "现有数据显示，同业收盘价、跟踪公告和披露营收均无变动。",
+    ],
+  "New {0}": ["新增 {0}", "新增 {0}"],
+  "Close {0} → {1}": ["收市價 {0} → {1}", "收盘价 {0} → {1}"],
+  "Revenue {0} → {1}": ["營收 {0} → {1}", "营收 {0} → {1}"],
+  Quarter: ["季度", "季度"],
+  "Half year": ["半年度", "半年度"],
+  "Nine months": ["九個月", "九个月"],
+  "Full year": ["全年", "全年"],
+  "{0} revenue": ["{0}營收", "{0}营收"],
+  "{0} to {1}": ["{0} 至 {1}", "{0} 至 {1}"],
+  "Filed {0}": ["申報日期 {0}", "披露日期 {0}"],
+  "{0} YoY": ["按年變動 {0}", "同比变动 {0}"],
+  "Comparable USD revenue is unavailable in SEC company facts.": [
+    "SEC 公司財務數據暫無可比較的美元營收。",
+    "SEC 公司财务数据暂无可比较的美元营收。",
+  ],
+  "Price history ↗": ["歷史股價 ↗", "历史股价 ↗"],
+  "Revenue filing ↗": ["營收申報文件 ↗", "营收披露文件 ↗"],
+  "Latest filing ↗": ["最新公告 ↗", "最新公告 ↗"],
+  "Valuation workbench": ["估值工作台", "估值工作台"],
+  "Nexxen valuation": ["Nexxen 估值", "Nexxen 估值"],
+  "All four peers": ["全部四家同業", "全部四家同业"],
+  Exclude: ["剔除", "剔除"],
+  "{0}/share": ["{0}／股", "{0}／股"],
+  "Download Excel + slide ↓": [
+    "下載 Excel 及簡報 ↓",
+    "下载 Excel 和演示文稿 ↓",
+  ],
+  "Insufficient common market sessions.": [
+    "共同交易日不足。",
+    "共同交易日不足。",
+  ],
+  "Price returns {0} through {1}. {2}": [
+    "{0} 至 {1} 的股價回報。{2}",
+    "{0} 至 {1} 的股价收益率。{2}",
+  ],
+  "Platforms for buying, selling and measuring digital advertising.": [
+    "買賣數碼廣告及評估廣告成效的平台。",
+    "买卖数字广告及衡量广告效果的平台。",
+  ],
+  "Cloud, network and identity security vendors.": [
+    "提供雲端、網絡及身分安全服務的公司。",
+    "提供云、网络和身份安全服务的公司。",
+  ],
+  "Acquisition completed. Historical peer only.": [
+    "收購已完成，僅供歷史同業比較。",
+    "收购已完成，仅供历史同业比较。",
+  ],
+  "Integrated ad platform": ["綜合廣告平台", "综合广告平台"],
+  "Supply-side platform": ["供應方平台", "供应方平台"],
+  "Demand-side platform": ["需求方平台", "需求方平台"],
+  "Commerce media": ["商務媒體", "商业媒体"],
+  "Endpoint security": ["端點安全", "终端安全"],
+  "Network security": ["網絡安全", "网络安全"],
+  "Cloud security": ["雲端安全", "云安全"],
+  "Identity security": ["身分安全", "身份安全"],
+  "Reviewed valuation inputs are available for advertising technology.": [
+    "廣告科技行業已備有經核實的估值數據。",
+    "广告科技行业已有经核实的估值数据。",
+  ],
+  "FY2025 gross profit, share count and capital structure; refreshed market close.":
+    [
+      "採用 2025 財年毛利、股數及資本結構，配合最新收市價。",
+      "采用 2025 财年毛利、股数及资本结构，配合最新收盘价。",
+    ],
+  "{0} needs a successful price refresh.": [
+    "請成功更新 {0} 的報價後再估值。",
+    "请成功更新 {0} 的报价后再估值。",
+  ],
+  "{0} close is outside the five-calendar-day freshness window.": [
+    "{0} 的收市價距今已超過五個曆日。",
+    "{0} 的收盘价距今已超过五个自然日。",
+  ],
+  "{0} has a split since FY2025. Review the share basis.": [
+    "{0} 自 2025 財年後曾拆股，請核對股數基準。",
+    "{0} 自 2025 财年后曾拆股，请核对股数口径。",
+  ],
+  "Coverage has mixed market dates. Refresh after providers align.": [
+    "各報價的交易日不同，請待日期一致後更新。",
+    "各报价的交易日不同，请待日期一致后刷新。",
+  ],
+  "Major Banks": ["大型銀行", "大型银行"],
+  "Packaged Software": ["套裝軟件", "软件产品"],
+  "Telecommunications Equipment": ["電訊設備", "通信设备"],
+  america: ["美國", "美国"],
+  hongkong: ["香港", "香港"],
+  "A refresh is already running for this sector.": [
+    "此行業的資料正在更新。",
+    "此行业的数据正在更新。",
+  ],
+  "Snapshot expired.": ["快照已過期。", "快照已过期。"],
+};

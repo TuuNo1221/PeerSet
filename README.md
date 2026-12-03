@@ -17,9 +17,11 @@ python -m peerset compare JPM --out build/JPM.zip
 
 Global ticker lookup requires access to TradingView's public screener and depends on its availability and coverage. The existing sector desk continues to use Yahoo Finance and SEC EDGAR. The historical Nexxen case keeps its reviewed EV/gross-profit methodology.
 
-![Advertising technology research desk, December 2 2026](examples/sector-desk.png)
+![Advertising technology research desk in Simplified Chinese with the daytime sky gradient](examples/sector-desk.png)
 
 ## Open the live desk
+
+Use **Language** in the header to choose English, 繁體中文 or 简体中文. **Theme** offers Day, Night and System. Both settings carry across the sector monitor and stock comparisons and are remembered in the current browser. A first visit follows the browser language and system appearance. Tickers, company names and cited source terms retain their original spelling.
 
 From the project root, run the following with Python 3.10 or later. On Windows you can also double-click **Start PeerSet.cmd**. The dashboard uses the Python standard library and public data endpoints. Keep the server running while using the browser. The default address is `http://127.0.0.1:8765`.
 
