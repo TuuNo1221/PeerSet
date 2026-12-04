@@ -157,6 +157,10 @@ function render(r) {
     const tr = document.createElement("tr"),
       td = document.createElement("td");
     td.append(source(c), node("small", c.name));
+    const summaryLink = node("a", "Buy / sell levels");
+    summaryLink.className = "summary-shortcut";
+    summaryLink.href = "#plan-" + encodeURIComponent(c.symbol);
+    td.append(summaryLink);
     tr.append(td);
     const price = node("td", format(c.price) + " " + (c.currency || ""));
     price.append(node("small", when(c.quoted_at)));
