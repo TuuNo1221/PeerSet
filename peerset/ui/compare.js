@@ -128,7 +128,50 @@ async function showMenu() {
     PeerUI.translate(el("desk-menu"));
   }
 }
-function render(r) {
+function reportView() {
+  if (!displayed) return;
+  let fragment;
+  try { fragment = decodeURIComponent(location.hash.slice(1)); } catch { fragment = ""; }
+  const view = ["peers", "sensitivity"].includes(fragment) ? fragment : "overview";
+  for (const link of el("report-nav").querySelectorAll("a")) {
+    const id = link.hash.slice(1);
+    el(id).hidden = view !== id;
+    if (view === id) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  const choices = el("company-choice");
+  const symbol = fragment.startsWith("plan-") ? fragment.slice(5) : displayed.issuer.symbol;
+  choices.value = Array.from(choices.options).some(option => option.value === symbol) ? symbol : displayed.issuer.symbol;
+  if (view === "overview") PeerTechnicals.show(displayed, choices.value);
+}
+function navigate(hash) {
+  if (location.hash !== hash) history.pushState(null, "", hash);
+  reportView();
+}
+el("company-choice").onchange = event => navigate("#plan-" + encodeURIComponent(event.target.value));
+el("content").addEventListener("click", event => {
+  const link = event.target.closest("#report-nav a, .summary-shortcut");
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  navigate(link.hash);
+  if (link.classList.contains("summary-shortcut")) {
+    el("company-choice").focus();
+    el("report-nav").scrollIntoView({block:"start"});
+  }
+});
+window.addEventListener("popstate", () => {
+  if (displayed && new URLSearchParams(location.search).get("id") !== displayed.id) location.reload();
+  else reportView();
+});
+window.addEventListener("hashchange", reportView);
+el("change-stock").onclick = () => {
+  const form = el("lookup");
+  form.hidden = !form.hidden;
+  el("change-stock").setAttribute("aria-expanded", String(!form.hidden));
+  if (!form.hidden) { el("ticker").focus(); el("ticker").select(); }
+};
+function render(r, hash = location.hash) {
+  const changed = displayed !== r;
   displayed = r;
   el("desk-menu").hidden = true;
   const firm = r.issuer,
@@ -183,6 +226,7 @@ function render(r) {
   el("weak").textContent = r.weakest
     ? r.weakest + " is the lowest-ranked selected match."
     : "No qualifying peers.";
+  const maxMove = Math.max(0, ...r.scenarios.map(s => Math.abs(s.change_pct || 0)));
   for (const s of r.scenarios) {
     const row = node("div", "");
     row.className = "vrow";
@@ -198,6 +242,25 @@ function render(r) {
               (s.exclude ? " · " + percent(s.change_pct) : ""),
       ),
     );
+    if (maxMove && s.exclude && Number.isFinite(s.change_pct)) {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const bar = document.createElementNS(svgNS, "svg");
+      bar.setAttribute("viewBox","0 0 120 12");
+      bar.setAttribute("aria-hidden","true");
+      bar.classList.add("scenario-bar");
+      const width = Math.abs(s.change_pct) / maxMove * 58;
+      const fill = document.createElementNS(svgNS, "rect");
+      fill.setAttribute("x",s.change_pct < 0 ? 60-width : 60);
+      fill.setAttribute("y",3);
+      fill.setAttribute("width",width);
+      fill.setAttribute("height",6);
+      fill.setAttribute("rx",2);
+      fill.classList.add(s.change_pct < 0 ? "fall" : "rise");
+      const zero = document.createElementNS(svgNS, "path");
+      zero.setAttribute("d","M60 0v12");
+      bar.append(fill,zero);
+      row.insertBefore(bar,row.lastChild);
+    }
     el("scenarios").append(row);
   }
   el("limits").textContent = [...r.cautions, !base ? r.note : ""]
@@ -208,12 +271,20 @@ function render(r) {
   else el("export").href = "/api/comparison/export?id=" + encodeURIComponent(r.id);
   el("content").hidden = false;
   el("ticker").value = firm.symbol;
-  PeerTechnicals.show(r);
-  history.replaceState(null, "", "?id=" + encodeURIComponent(r.id) + (window.PeerWeb ? "&ticker=" + encodeURIComponent(firm.symbol) : ""));
+  if (changed) {
+    el("report-actions").hidden = false;
+    el("change-stock").setAttribute("aria-expanded","false");
+    el("lookup").hidden = true;
+    el("company-choice").replaceChildren(...[firm,...r.peers].map(c => new Option(c.ticker + " · " + c.name, c.symbol)));
+  }
+  history.replaceState(null, "", "?id=" + encodeURIComponent(r.id) + (window.PeerWeb ? "&ticker=" + encodeURIComponent(firm.symbol) : "") + hash);
+  reportView();
   PeerUI.translate();
 }
-async function lookup(ticker, id) {
+async function lookup(ticker, id, hash = "") {
   displayed = null;
+  el("report-actions").hidden = true;
+  el("lookup").hidden = false;
   el("desk-menu").hidden = true;
   el("go").disabled = true;
   el("choices").replaceChildren();
@@ -241,7 +312,7 @@ async function lookup(ticker, id) {
       }
       throw Error(data.error || "Lookup failed.");
     }
-    render(data);
+    render(data, hash);
   } catch (e) {
     el("status").textContent = e.message;
     showMenu();
@@ -265,5 +336,5 @@ document.addEventListener("peerset:language", () => {
 });
 if (args.has("id") || args.has("ticker")) {
   el("ticker").value = args.get("ticker") || "";
-  lookup(el("ticker").value, args.get("id"));
+  lookup(el("ticker").value, args.get("id"), location.hash);
 } else showMenu();

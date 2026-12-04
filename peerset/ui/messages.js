@@ -1,5 +1,14 @@
 // UI copy in Traditional Chinese and Simplified Chinese, keyed by its English source.
 const messages = {
+  "Skip to content": ["跳至主要內容", "跳至主要内容"],
+  "Settings": ["設定", "设置"],
+  "Change ticker": ["更換股票", "更换股票"],
+  "Report sections": ["報告導覽", "报告导航"],
+  "Overview": ["概覽", "概览"],
+  "Peer comparison": ["同業比較", "同业比较"],
+  "Sensitivity": ["敏感度分析", "敏感性分析"],
+  "Company outlook": ["公司展望", "公司展望"],
+  "Company": ["公司", "公司"],
   "Buy / sell levels": ["買賣參考價", "买卖参考价"],
   "Investment summary": ["投資建議摘要","投资建议摘要"],
   "A recent quote, currency and complete indicators are needed to suggest prices.": ["需要近期報價、交易貨幣及完整指標，才可提供參考價位。","需要近期报价、交易货币及完整指标，才能提供参考价位。"],

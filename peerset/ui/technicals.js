@@ -7,7 +7,7 @@ const PeerTechnicals = (() => {
   const fields = ["close", "currency", "last_bar_update_time", "SMA20", "SMA50", "RSI",
     ...returns, ...pivots];
   const positive = value => Number.isFinite(value) && value > 0;
-  let active, readings, controller, failed;
+  let active, selected, readings, controller, failed;
 
   function points(row) {
     if (!positive(row.close)) return horizons.map(() => null);
@@ -169,6 +169,7 @@ const PeerTechnicals = (() => {
     const list = document.getElementById("technical-cards");
     list.replaceChildren();
     for (const [i, company] of [active.issuer, ...active.peers].entries()) {
+      if (company.symbol !== selected) continue;
       const card = element("article", "", "panel technical-card");
       card.id = "plan-" + company.symbol;
       card.tabIndex = -1;
@@ -176,12 +177,15 @@ const PeerTechnicals = (() => {
       const explore = element("button", "Explore chart", "chart-open");
       explore.type = "button";
       explore.onclick = () => openChart(company);
-      meta.append(element("span", i === 0 ? "Reference issuer" : "Selected peer"), explore);
-      card.append(meta, element("h3", company.name), element("small",company.symbol));
+      meta.append(element("span", i === 0 ? "Issuer quote" : "Selected peer"), explore);
+      const market = element("div","","market-pane");
+      market.append(meta);
+      if (i !== 0) market.append(element("h3", company.name), element("small",company.symbol));
+      card.append(market);
       list.append(card);
       const row = readings?.get(company.symbol);
       if (!row) {
-        card.append(element("p", readings || failed ? "Market history unavailable for this listing." : "Loading market history…"));
+        market.append(element("p", readings || failed ? "Market history unavailable for this listing." : "Loading market history…"));
         if (readings || failed) card.append(summary(null));
         continue;
       }
@@ -191,7 +195,9 @@ const PeerTechnicals = (() => {
         const stamp = new Date(row.last_bar_update_time*1000).toISOString().slice(0,16).replace("T"," ")+" UTC";
         quote.append(element("time",stamp));
       }
-      card.append(quote, plot(points(row), row.currency || "", company.symbol), summary(row));
+      market.append(quote, plot(points(row), row.currency || "", company.symbol));
+      const plan = summary(row);
+      card.append(plan);
       const indicators = element("dl", "", "technical-values");
       for (const [key, label] of [["SMA20","20-day SMA"],["SMA50","50-day SMA"],["RSI","RSI (14)"]]) {
         const cell = element("div");
@@ -202,15 +208,15 @@ const PeerTechnicals = (() => {
       const [trend, guidance] = outlook(row);
       const detail = element("details","","indicator-details");
       detail.append(element("summary","Technical indicators"), indicators, element("strong",trend,"technical-trend"),element("p",guidance));
-      card.append(detail);
+      market.append(detail);
       if (i === 0) {
         const context = valuationContext(active);
-        if (context) card.append(context);
+        if (context) plan.append(context);
       }
     }
     if (failed) {
       const retry = element("button","Retry price data","primary");
-      retry.onclick = () => { const report = active; active = null; show(report); };
+      retry.onclick = () => { const report = active; active = null; show(report, selected); };
       list.append(retry);
     }
     PeerUI.translate(list);
@@ -236,7 +242,8 @@ const PeerTechnicals = (() => {
     dialog.showModal();
   }
 
-  async function show(report) {
+  async function show(report, symbol = report.issuer.symbol) {
+    selected = symbol;
     if (active === report) { draw(); return; }
     controller?.abort();
     active = report;

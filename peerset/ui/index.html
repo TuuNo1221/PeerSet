@@ -11,6 +11,7 @@
     <script src="/app.js" defer></script>
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <header>
       <div class="shell mast">
         <a class="brand" href="/" aria-label="PeerSet home"
@@ -20,7 +21,9 @@
           <a href="/compare">Stock comparison</a
           ><a aria-current="page" href="/">Sector monitor</a>
         </nav>
-        <div class="preferences">
+        <details class="desk-settings">
+          <summary>Settings</summary>
+          <div class="preferences">
           <label
             ><span>Language</span
             ><select id="language" aria-label="Language">
@@ -41,10 +44,11 @@
               <option value="night">Night</option>
             </select></label
           >
-        </div>
+          </div>
+        </details>
       </div>
     </header>
-    <main class="shell">
+    <main id="main" tabindex="-1" class="shell">
       <form class="ticker-search" action="/compare" method="get">
         <label for="quick-ticker">Compare a stock</label>
         <input
