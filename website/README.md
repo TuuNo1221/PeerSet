@@ -4,7 +4,7 @@ The research desk charts each selected listing and explains its daily moving ave
 
 Every listing has a short-term investment summary showing a possible entry, a potential partial sale and the closing price that would weaken the idea. Each scenario uses the stock’s quote currency and recent market readings.
 
-[Open PeerSet](https://tuuno1221.github.io/PeerSet-Web/)
+[Open PeerSet](https://tuuno1221.github.io/PeerSet/)
 
 Enter a ticker such as `NEXN`, `JPM` or `0700.HK`. The website requests current listing data directly from TradingView, selects up to four comparable companies and calculates the implied price with and without each peer. Download the editable Excel model, one valuation slide and the input snapshot together. The ranking in the browser uses industry, size, financials, geography and reviewed sector coverage. Each listing shows its own quote timestamp.
 
