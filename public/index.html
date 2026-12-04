@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#2A5CE6" />
+    <title>Stock comparison · PeerSet</title>
+    <script src="messages.js"></script>
+    <script src="preferences.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="compare.js"></script>
+    <script src="web.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="mast shell">
+        <a class="brand" href="index.html"
+          ><i class="sky-mark" aria-hidden="true"></i>PeerSet</a
+        ><span class="mastname">Research desk</span>
+        <nav class="desk-nav" aria-label="Research navigation">
+          <a aria-current="page" href="index.html">Stock comparison</a
+          ><a href="sector.html">Sector monitor</a>
+        </nav>
+        <div class="preferences">
+          <label
+            ><span>Language</span
+            ><select id="language" aria-label="Language">
+              <option value="en" lang="en" translate="no">English</option>
+              <option value="zh-Hant" lang="zh-Hant" translate="no">
+                繁體中文
+              </option>
+              <option value="zh-Hans" lang="zh-Hans" translate="no">
+                简体中文
+              </option>
+            </select></label
+          >
+          <label
+            ><span>Theme</span
+            ><select id="theme" aria-label="Theme">
+              <option value="system">System</option>
+              <option value="day">Day</option>
+              <option value="night">Night</option>
+            </select></label
+          >
+        </div>
+      </div>
+    </header>
+    <main class="shell comparison-desk">
+      <div class="title">
+        <div>
+          <p class="eyebrow">Research desk</p>
+          <h1 id="heading">Stock comparison</h1>
+          <p id="subtitle">
+            Find comparable companies and see how each peer affects the
+            valuation.
+          </p>
+        </div>
+      </div>
+      <form class="ticker-search" id="lookup">
+        <label for="ticker">Compare a stock</label
+        ><input
+          id="ticker"
+          placeholder="AAPL, BRK.B, 0700.HK…"
+          required
+          maxlength="40"
+          autocomplete="off"
+          spellcheck="false"
+        /><button class="primary" id="go">Find peers →</button>
+      </form>
+      <p id="status" role="status"></p>
+      <div id="choices" class="detail-links"></div>
+      <section id="desk-menu" aria-label="Research menu">
+        <div class="example-line">
+          <span>Try a comparison</span>
+          <a href="index.html?ticker=JPM"><b>JPM</b> JPMorgan Chase</a>
+          <a href="index.html?ticker=NEXN"><b>NEXN</b> Nexxen</a>
+          <a href="index.html?ticker=0700.HK"><b>0700.HK</b> Tencent</a>
+        </div>
+        <div class="menu-heading">
+          <h2>Sector watchlists</h2>
+          <small>Latest saved closes</small>
+        </div>
+        <div id="desk-sectors" class="desk-sectors">
+          <a class="sector-tile" href="sector.html?sector=adtech"
+            >Advertising technology →</a
+          >
+          <a class="sector-tile" href="sector.html?sector=cybersecurity"
+            >Cybersecurity software →</a
+          >
+        </div>
+        <div class="desk-grid">
+          <section class="panel">
+            <div class="panelhead">
+              <div>
+                <h2>Recent comparisons</h2>
+                <p>Reopen a valuation with its original inputs.</p>
+              </div>
+            </div>
+            <div id="desk-recent"><p>Loading…</p></div>
+          </section>
+          <section class="panel">
+            <div class="panelhead">
+              <div>
+                <h2>Filing wire</h2>
+                <p>Latest disclosures across your watchlists.</p>
+              </div>
+            </div>
+            <div id="desk-wire"><p>Loading…</p></div>
+          </section>
+        </div>
+      </section>
+      <div id="content" hidden>
+        <section class="stats">
+          <div><small>Issuer quote</small><strong id="quote"></strong></div>
+          <div><small>Peer median</small><strong id="median"></strong></div>
+          <div><small>Implied price</small><strong id="implied"></strong></div>
+          <div><small>Selected peers</small><strong id="count"></strong></div>
+        </section>
+        <section class="panel compare-panel">
+          <div class="panelhead">
+            <div>
+              <h2>Trading comparison</h2>
+              <p id="basis"></p>
+            </div>
+            <a class="download" id="export">Excel + slide ↓</a>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Listing</th>
+                  <th>Price</th>
+                  <th>Size vs issuer</th>
+                  <th>P/E · TTM</th>
+                  <th>P/S · TTM</th>
+                  <th>P/B · FQ</th>
+                  <th>Revenue growth · TTM</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <div class="grid lower">
+          <section class="panel">
+            <h2>Why these peers?</h2>
+            <div id="reasons"></div>
+          </section>
+          <section class="panel">
+            <h2>Exclusion sensitivity</h2>
+            <p id="weak"></p>
+            <div id="scenarios"></div>
+            <p id="limits"></p>
+          </section>
+        </div>
+      </div>
+      <footer>
+        PeerSet <span>Global equity screening · TradingView</span>
+      </footer>
+    </main>
+  </body>
+</html>
