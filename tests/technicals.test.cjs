@@ -8,6 +8,19 @@ const { points, outlook, investmentPlan } = vm.runInNewContext(code + "\nPeerTec
 const now = 1796346901000;
 const quote = {close:120, SMA20:115, SMA50:108, RSI:58, last_bar_update_time:now/1000};
 
+test("the thesis identifies a direction reversal and incomplete omission coverage", () => {
+  const {thesis} = vm.runInNewContext(code + "\nPeerTechnicals;", {PeerUI:{locale:"en", text:s=>s}});
+  const report = {issuer:{price:100,currency:"USD"}, peers:[{}, {}, {}], scenarios:[
+    {price:110}, {exclude:"EX:A",price:130,change_pct:18.18},
+    {exclude:"EX:B",price:99,change_pct:-10}, {exclude:"EX:C",price:105,change_pct:-4.55}]};
+  assert.match(thesis(report), /EX:A has the largest effect/);
+  assert.match(thesis(report), /Excluding EX:B changes the valuation signal/);
+  report.scenarios[2].price = null;
+  assert.match(thesis(report), /too few usable peers/);
+  report.scenarios = [];
+  assert.match(thesis(report), /no usable peer estimate/);
+});
+
 const levels = {...quote, currency:"USD", "Pivot.M.Classic.S1":100,
   "Pivot.M.Classic.Middle":110,"Pivot.M.Classic.R1":130,"Pivot.M.Classic.R2":150};
 test("buy and sale levels reflect trend, nearby prices and available coverage", () => {

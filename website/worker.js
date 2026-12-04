@@ -7,7 +7,7 @@ async function start() {
   const response = await fetch("engine.zip");
   if (!response.ok) throw new Error("The valuation engine could not load.");
   py.FS.writeFile("engine.zip", new Uint8Array(await response.arrayBuffer()));
-  py.runPython("from zipfile import ZipFile\nZipFile('engine.zip').extractall()\nfrom browser_engine import lookup, download");
+  py.runPython("from zipfile import ZipFile\nZipFile('engine.zip').extractall()\nfrom browser_engine import lookup, download, revise");
   return py;
 }
 self.marketScan = (body) => {
@@ -25,6 +25,8 @@ self.onmessage = async ({data}) => {
     py.globals.set("value", data.value);
     if (data.method === "lookup") {
       self.postMessage({id:data.id, result:JSON.parse(py.runPython("lookup(value)"))});
+    } else if (data.method === "revise") {
+      self.postMessage({id:data.id, result:JSON.parse(py.runPython("revise(value)"))});
     } else {
       py.runPython("download(value)");
       const bytes = py.FS.readFile("export.zip");

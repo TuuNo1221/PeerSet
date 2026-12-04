@@ -118,6 +118,79 @@ const PeerTechnicals = (() => {
     return section;
   }
 
+  function phrase(template, ...args) {
+    return PeerUI.text(template).replace(/\{(\d+)\}/g, (_, i) => args[i]);
+  }
+
+  function evidence(report) {
+    const quote = report.issuer.price, [base, ...omissions] = report.scenarios || [];
+    if (!positive(quote) || !positive(base?.price)) return null;
+    const valid = omissions.filter(s => positive(s.price));
+    const influential = valid.reduce((best, s) => !best || Math.abs(s.change_pct) > Math.abs(best.change_pct) ? s : best, null);
+    const direction = Math.sign(base.price - quote);
+    const crossing = valid.find(s => Math.sign(s.price - quote) !== direction);
+    return {base, quote, influential, crossing, incomplete:valid.length < report.peers.length};
+  }
+
+  function priceGap(e) {
+    return phrase("The peer estimate is {0} against a saved quote of {1}.", number(e.base.price), number(e.quote));
+  }
+
+  function robustness(e) {
+    if (e.crossing) return phrase("Excluding {0} changes the valuation signal. Check whether its business mix warrants including it.", e.crossing.exclude);
+    if (e.incomplete) return "Some exclusions leave too few usable peers. Check another comparable company with a positive multiple.";
+    return "The valuation stays on the same side of the quote after each exclusion. Revisit it when the issuer or its peers report new results.";
+  }
+
+  function thesis(report) {
+    const e = evidence(report);
+    if (!e) return PeerUI.text("There is no usable peer estimate for this snapshot. Recheck the issuer quote and look for two peers with positive multiples on the same basis.");
+    const parts = [priceGap(e)];
+    if (e.influential && Math.abs(e.influential.change_pct) > 0.001) {
+      parts.push(phrase("Leaving out {0} has the largest effect, moving the estimate to {1} {2}.",
+        e.influential.exclude, number(e.influential.price), report.issuer.currency));
+    } else if (e.influential) {
+      parts.push(PeerUI.text("The estimate barely moves in the exclusions that can be calculated."));
+    }
+    const threshold = report.issuer.multiples?.[report.field];
+    if (!e.crossing && !e.incomplete && positive(threshold) && e.base.price !== e.quote) {
+      const condition = e.base.price > e.quote ?
+        "The discount survives each exclusion, but disappears if the peer median falls to {0} on the same issuer figures." :
+        "The premium survives each exclusion, but disappears if the peer median rises to {0} on the same issuer figures.";
+      parts.push(phrase(condition, number(threshold) + "×"));
+    } else parts.push(PeerUI.text(robustness(e)));
+    return parts.join(" ");
+  }
+
+  function interpretation(report, row) {
+    const e = evidence(report);
+    const section = element("div", "", "valuation-context");
+    section.append(element("h4","What this means for you"));
+    const parts = [];
+    if (!e) parts.push("Peer valuation is unavailable. Treat the chart levels as timing references only.");
+    else {
+      parts.push(e.base.price > e.quote ? "The saved quote is below the peer estimate." :
+        e.base.price < e.quote ? "The saved quote is above the peer estimate." : "The saved quote matches the peer estimate.");
+      if (e.crossing || e.incomplete) parts.push(robustness(e));
+      else if (e.base.price > e.quote) parts.push("The discount survives each exclusion.");
+      else if (e.base.price < e.quote) parts.push("The premium survives each exclusion. Check whether earnings or growth justify paying it before adding shares.");
+    }
+    const quoteTime = Date.parse(report.issuer.quoted_at);
+    if (e && !(Math.abs(Date.now() - quoteTime) <= 7 * 86400000))
+      parts.push("Run a fresh valuation before comparing this saved estimate with today’s chart.");
+    if (row) {
+      const [trend, guidance] = outlook(row);
+      if (e && e.base.price > e.quote && trend === "Downtrend")
+        parts.push("Despite the apparent discount, the price trend is falling. Watch for a recovery above the 20-day average before considering an entry.");
+      else if (e && e.base.price < e.quote && trend === "Uptrend" && row.RSI < 70 && investmentPlan(row).sell)
+        parts.push("The price trend is rising despite the premium. If the rally stalls near the sell reference, reassess an existing holding.");
+      else parts.push(guidance);
+    }
+    else parts.push("Wait for a current chart reading before using the buy or sell levels.");
+    section.append(element("p", parts.map(PeerUI.text).join(" ")));
+    return section;
+  }
+
   function valuationContext(report) {
     const quote = report.issuer.price;
     const all = report.scenarios?.find(s => !s.exclude)?.price;
@@ -182,7 +255,10 @@ const PeerTechnicals = (() => {
       const row = readings?.get(company.symbol);
       if (!row) {
         card.append(element("p", readings || failed ? "Market history unavailable for this listing." : "Loading market history…"));
-        if (readings || failed) card.append(summary(null));
+        if (readings || failed) {
+          card.append(summary(null));
+          if (i === 0) card.append(interpretation(active, null));
+        }
         continue;
       }
       const quote = element("div", "", "technical-quote");
@@ -191,7 +267,9 @@ const PeerTechnicals = (() => {
         const stamp = new Date(row.last_bar_update_time*1000).toISOString().slice(0,16).replace("T"," ")+" UTC";
         quote.append(element("time",stamp));
       }
-      card.append(quote, plot(points(row), row.currency || "", company.symbol), summary(row));
+      const plan = summary(row);
+      if (i === 0) plan.append(interpretation(active, row));
+      card.append(quote, plot(points(row), row.currency || "", company.symbol), plan);
       const indicators = element("dl", "", "technical-values");
       for (const [key, label] of [["SMA20","20-day SMA"],["SMA50","50-day SMA"],["RSI","RSI (14)"]]) {
         const cell = element("div");
@@ -237,7 +315,12 @@ const PeerTechnicals = (() => {
   }
 
   async function show(report) {
-    if (active === report) { draw(); return; }
+    const snapshotId = report.original_id || report.id;
+    if (active === report || (active && snapshotId && (active.original_id || active.id) === snapshotId)) {
+      active = report;
+      draw();
+      return;
+    }
     controller?.abort();
     active = report;
     readings = null;
@@ -247,7 +330,7 @@ const PeerTechnicals = (() => {
     controller = request;
     const timer = setTimeout(() => request.abort(), 18000);
     try {
-      const tickers = [report.issuer, ...report.peers].map(c => c.symbol);
+      const tickers = [report.issuer, ...(report.pool || report.peers)].map(c => c.symbol);
       const response = await fetch("https://scanner.tradingview.com/global/scan", {
         method:"POST", credentials:"omit", headers:{"Content-Type":"text/plain"},
         body:JSON.stringify({symbols:{tickers}, columns:fields}), signal:request.signal
@@ -267,5 +350,5 @@ const PeerTechnicals = (() => {
     }
   }
 
-  return {show, points, outlook, investmentPlan};
+  return {show, points, outlook, investmentPlan, thesis, evidence};
 })();

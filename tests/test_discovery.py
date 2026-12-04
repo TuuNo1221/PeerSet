@@ -7,7 +7,7 @@ import unittest
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from peerset.discovery import Ambiguous, compare_ticker, normalize, resolve, METRICS
+from peerset.discovery import Ambiguous, compare_ticker, normalize, resolve, revise_report, METRICS
 from peerset.peer_export import export_report
 from peerset.sector import SectorStore
 
@@ -94,6 +94,33 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(report["scenarios"][-1]["price"], 200)
         self.assertAlmostEqual(report["scenarios"][-1]["change_pct"], -20)
         self.assertEqual(report["weakest"], "NYSE:FOUR")
+
+    def test_peer_edits_reuse_snapshot_and_export_all_five(self):
+        self.peers.extend([stock("FIVE", 105, 60), stock("LOSS", 106, -2)])
+        original = self.compute()
+        original["id"] = "first"
+        symbols = original["original_symbols"]
+        added = revise_report(original, symbols + ["NYSE:FIVE"])
+        self.assertEqual(added["scenarios"][0]["price"], 300)
+        self.assertEqual(added["original_base"]["price"], 250)
+        self.assertEqual(added["weakest"], "NYSE:FIVE")
+        swapped = revise_report(added, symbols[1:] + ["NYSE:LOSS"])
+        self.assertEqual(swapped["scenarios"][0]["n"], 3)
+        self.assertEqual(swapped["original_id"], "first")
+        for key in ["field", "issuer", "checked"]:
+            self.assertEqual(original[key], swapped[key])
+        self.assertEqual(revise_report(swapped, symbols)["scenarios"], original["scenarios"])
+        for invalid in [symbols[:3], symbols + [symbols[0]], symbols + ["NYSE:OTHER"]]:
+            with self.assertRaises(ValueError):
+                revise_report(original, invalid)
+        with ZipFile(BytesIO(export_report(added))) as archive:
+            with ZipFile(BytesIO(archive.read("comparison.pptx"))) as deck:
+                slide = ET.fromstring(deck.read("ppt/slides/slide1.xml"))
+                self.assertEqual(len(slide.findall(".//{*}tr")), 7)
+                self.assertIn("Ex FIVE", list(slide.itertext()))
+            with ZipFile(BytesIO(archive.read("comparison.xlsx"))) as book:
+                sheet = ET.fromstring(book.read("xl/worksheets/sheet1.xml"))
+                self.assertIn("F8", sheet.findtext(".//{*}c[@r='B11']/{*}f"))
 
     def test_business_overlap_breaks_size_tie(self):
         report = self.compute(

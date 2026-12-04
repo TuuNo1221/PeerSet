@@ -234,7 +234,7 @@ def slide(report):
         + " Selection evidence and sources: "
         + " ".join(c["symbol"] + " " + c["source"] for c in [issuer, *report["peers"]]),
     }
-    for i in range(5):
+    for i in range(max(5, 1 + len(report["peers"]))):
         item = scenarios[i] if i < len(scenarios) else {}
         values[f"set{i}"] = (
             ("All peers" if not i else "Ex " + report["peers"][i - 1]["ticker"])
@@ -252,6 +252,12 @@ def slide(report):
         updates = {}
         for file in ("ppt/slides/slide1.xml", "ppt/notesSlides/notesSlide1.xml"):
             raw = template.read(file).decode("utf-8-sig")
+            if file == "ppt/slides/slide1.xml" and len(report["peers"]) == 5:
+                # Keep the table inside its original frame when the fifth peer is included.
+                rows = re.findall(r'<a:tr\b[^>]*>.*?</a:tr>', raw, re.DOTALL)
+                extra = re.sub(r'\{\{(set|mult|price)4\}\}', r'{{\g<1>5}}', rows[-1])
+                raw = raw.replace(rows[-1], rows[-1] + extra)
+                raw = re.sub(r'<a:tr h="(\d+)"', lambda m: f'<a:tr h="{int(m[1]) * 6 // 7}"', raw)
             raw = raw.replace(
                 "EV / gross profit", escape(report["metric"] or "Multiple")
             ).replace(

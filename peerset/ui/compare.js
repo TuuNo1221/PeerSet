@@ -128,6 +128,66 @@ async function showMenu() {
     PeerUI.translate(el("desk-menu"));
   }
 }
+function renderEditor(r) {
+  const action = el("peer-action"), choice = el("peer-choice");
+  const symbols = r.peers.map(p => p.symbol);
+  const alternatives = (r.pool || []).filter(p => !symbols.includes(p.symbol));
+  const edited = !!r.original_symbols && symbols.join() !== r.original_symbols.join();
+  const option = (label, value) => new Option(label, value);
+  action.replaceChildren(...r.peers.map(p => option(PeerUI.text("Swap {0}").replace("{0}", p.symbol), p.symbol)));
+  if (symbols.length < 5) action.add(option(PeerUI.text("Add one peer"), "+"));
+  choice.replaceChildren(...alternatives.map(p => option(p.symbol + " · " + p.name, p.symbol)));
+  const updatePreview = () => {
+    const p = alternatives.find(p => p.symbol === choice.value);
+    const multiple = p?.multiples[r.field];
+    el("peer-preview").textContent = p ? [p.industry, PeerUI.text(p.reason),
+      r.metric && PeerUI.text(r.metric), multiple > 0 ? ratio(multiple) :
+      PeerUI.text("Excluded from the median")].filter(Boolean).join(" · ") :
+      PeerUI.text(r.pool ? "No additional eligible peer in this snapshot." : "Run a new comparison to edit peers.");
+  };
+  choice.onchange = updatePreview;
+  updatePreview();
+  el("peer-feedback").textContent = "";
+  action.disabled = choice.disabled = el("peer-apply").disabled = !alternatives.length;
+  el("peer-reset").disabled = !edited;
+  el("peer-apply").onclick = () => revise(r, [...symbols.filter(s => s !== action.value), choice.value]);
+  el("peer-reset").onclick = () => revise(r, r.original_symbols);
+  const delta = el("peer-delta");
+  delta.replaceChildren();
+  if (edited) {
+    const table = node("table", ""), head = table.createTHead().insertRow();
+    for (const title of ["Peer set", "Peer median", "Implied price", "Upside / downside"])
+      head.append(node("th", title));
+    const body = table.createTBody();
+    for (const [label, s] of [["Original peers", r.original_base], ["Your peers", r.scenarios[0]]]) {
+      const row = body.insertRow();
+      for (const value of [label, ratio(s?.median), s?.price > 0 ? format(s.price) + " " + r.issuer.currency : "—",
+        s?.price > 0 ? percent(100 * (s.price / r.issuer.price - 1)) : "—"])
+        row.append(node("td", value));
+    }
+    delta.append(table);
+  }
+}
+
+async function revise(report, symbols) {
+  el("peer-apply").disabled = el("peer-reset").disabled = true;
+  const params = new URLSearchParams({id:report.id, peers:symbols.join(",")});
+  try {
+    const response = window.PeerWeb ? await PeerWeb.revise(report, symbols) :
+      await fetch("/api/comparison/revise?" + params, {method:"POST", headers:{"X-PeerSet":"dashboard"}});
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error);
+    if (displayed !== report) return;
+    overview = null;
+    render(result);
+    el("peer-feedback").textContent = PeerUI.text("Peer set updated.");
+  } catch (err) {
+    if (displayed !== report) return;
+    renderEditor(report);
+    el("peer-feedback").textContent = PeerUI.text(err.message);
+  }
+}
+
 function render(r) {
   displayed = r;
   el("desk-menu").hidden = true;
@@ -141,7 +201,7 @@ function render(r) {
     when(r.checked) +
     ". Listing quotes may have different timestamps.";
   el("quote").textContent = format(firm.price) + " " + unit;
-  el("count").textContent = r.peers.length + " / 4";
+  el("count").textContent = String(r.peers.length);
   el("median").textContent = ratio(base?.median);
   el("implied").textContent = base ? format(base.price) + " " + unit : "—";
   el("basis").textContent = base
@@ -208,6 +268,8 @@ function render(r) {
   else el("export").href = "/api/comparison/export?id=" + encodeURIComponent(r.id);
   el("content").hidden = false;
   el("ticker").value = firm.symbol;
+  renderEditor(r);
+  el("peer-thesis").textContent = PeerTechnicals.thesis(r);
   PeerTechnicals.show(r);
   history.replaceState(null, "", "?id=" + encodeURIComponent(r.id) + (window.PeerWeb ? "&ticker=" + encodeURIComponent(firm.symbol) : ""));
   PeerUI.translate();

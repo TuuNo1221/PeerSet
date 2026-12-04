@@ -985,3 +985,10 @@ select {
     font-size: 12px;
   }
 }
+.peer-editor { margin: 1rem 0; border-block: 1px solid var(--line); padding: .8rem 0; }
+.peer-editor summary { cursor: pointer; font-weight: 650; }
+.peer-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; margin-top: .8rem; }
+.peer-controls label { display: grid; gap: .3rem; min-width: 0; max-width: 100%; }
+.peer-controls select { width: 100%; padding: .5rem; }
+#peer-thesis, .valuation-context { max-width: 78ch; line-height: 1.55; }
+#peer-feedback:empty, #peer-delta:empty { display: none; }

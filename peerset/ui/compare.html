@@ -140,6 +140,20 @@
               <tbody id="rows"></tbody>
             </table>
           </div>
+          <details id="peer-editor" class="peer-editor">
+            <summary>Edit peers</summary>
+            <div class="peer-controls">
+              <label><span>Change to make</span><select id="peer-action"></select></label>
+              <label><span>Eligible peer</span><select id="peer-choice"></select></label>
+              <button type="button" id="peer-apply" class="primary">Apply change</button>
+              <button type="button" id="peer-reset">Restore original peers</button>
+            </div>
+            <p id="peer-preview"></p>
+            <p id="peer-feedback" role="status"></p>
+          </details>
+          <div id="peer-delta" class="scroll" aria-live="polite"></div>
+          <h3>What would change my mind?</h3>
+          <p id="peer-thesis"></p>
         </section>
         <section class="price-section" aria-labelledby="technical-title">
           <h2 id="technical-title">Price history and technical outlook</h2>

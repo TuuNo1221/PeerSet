@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from js import marketScan
-from peerset.discovery import Ambiguous, FIELDS, compare_ticker
+from peerset.discovery import Ambiguous, FIELDS, compare_ticker, revise_report
 from peerset.peer_export import export_report
 
 
@@ -18,12 +18,18 @@ def scan(body):
 def lookup(ticker):
     try:
         report = compare_ticker(ticker, query=scan, profile=lambda _: frozenset(), mapper=map)
-        report["cautions"].append("Browser ranking uses industry, size, financials and geography. Company profile text is unavailable.")
+        report["source_cautions"] = ["Browser ranking uses industry, size, financials and geography. Company profile text is unavailable."]
+        report["cautions"].extend(report["source_cautions"])
         return json.dumps(report, allow_nan=False)
     except Ambiguous as exc:
         return json.dumps({"error": str(exc), "choices": exc.choices})
     except ValueError as exc:
         return json.dumps({"error": str(exc)})
+
+
+def revise(raw):
+    data = json.loads(raw)
+    return json.dumps(revise_report(data["report"], data["symbols"]), allow_nan=False)
 
 
 def download(raw):

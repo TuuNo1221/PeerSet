@@ -41,6 +41,9 @@ window.PeerWeb = (() => {
     if (id && !ticker) return json({error:"Saved comparison expired. Run the ticker again."}, 404);
     const report = await run("lookup", ticker);
     if (report.error) return json(report, 400);
+    return save(report);
+  }
+  function save(report) {
     report.id = crypto.randomUUID();
     reports = [report, ...reports].slice(0, 50);
     try { localStorage.setItem(storage, JSON.stringify(reports)); } catch {}
@@ -78,6 +81,9 @@ window.PeerWeb = (() => {
       }
     };
   }
-  return {comparison, desk, bindExport,
+  async function revise(report, symbols) {
+    return save(await run("revise", JSON.stringify({report, symbols})));
+  }
+  return {comparison, revise, desk, bindExport,
     snapshot: sector => fetch("data/" + encodeURIComponent(sector) + ".json", {cache:"no-cache"})};
 })();

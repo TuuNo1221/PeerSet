@@ -274,7 +274,7 @@ def recent(row, now):
     )
 
 
-def rank(issuer, candidates, label, curated, now, profile, mapper=parallel_map):
+def rank(issuer, candidates, label, curated, now, profile, mapper=parallel_map, limit=4):
     ordered = []
     for p in candidates:
         reviewed = p["market"] == "america" and p["name"] in curated
@@ -322,7 +322,7 @@ def rank(issuer, candidates, label, curated, now, profile, mapper=parallel_map):
         terms = sorted(common, key=lambda t: (-weights[t], t))[:3]
         ranked.append((unreviewed, dist - 8 * overlap, symbol, p, terms))
     selected = []
-    for unreviewed, _, _, p, terms in sorted(ranked, key=lambda entry: entry[:3])[:4]:
+    for unreviewed, _, _, p, terms in sorted(ranked, key=lambda entry: entry[:3])[:limit]:
         basis = (
             f"Both companies are classified in {issuer['industry']}"
             if unreviewed
@@ -368,8 +368,9 @@ def compare_ticker(value, query=scan, now=None, profile=profile_tokens, mapper=p
     now = now or datetime.now(timezone.utc)
     issuer = resolve(value, query)
     candidates, label, curated = collect_candidates(issuer, query, mapper)
-    selected = rank(issuer, candidates, label, curated, now, profile, mapper)
-    peers = [display(p, why) for p, why in selected]
+    ranked = rank(issuer, candidates, label, curated, now, profile, mapper, limit=12)
+    pool = [display(p, why) for p, why in ranked]
+    peers = pool[:4]
     # Prefer P/B for financial firms. Select by available coverage before preference.
     finance = issuer["sector"] == "Finance"
     keys = ["price_book_fq", "price_earnings_ttm"] if finance else list(METRICS)
@@ -378,9 +379,34 @@ def compare_ticker(value, query=scan, now=None, profile=profile_tokens, mapper=p
         for i, k in enumerate(keys)
         if positive(issuer.get(k))
     ]
-    count, _, key = max(choices, default=(0, 0, None))
+    _, _, key = max(choices, default=(0, 0, None))
     subject = display(issuer, "Reference issuer")
-    cautions = []
+    field = key if recent(issuer, now) else None
+    report = dict(issuer=subject, checked=now.isoformat(timespec="seconds"),
+                  pool=pool, original_symbols=[p["symbol"] for p in peers],
+                  field=field, metric=METRICS.get(field), reviewed=bool(label))
+    result = value_peers(report, peers)
+    result["original_base"] = next(iter(result["scenarios"]), None)
+    return result
+
+
+def revise_report(report, symbols):
+    """Revalue a selection using only the original listing observations and metric."""
+    if "pool" not in report:
+        raise ValueError("Run a new comparison to edit peers.")
+    if not isinstance(symbols, list) or not all(isinstance(s, str) for s in symbols):
+        raise ValueError("Invalid peer selection.")
+    chosen = set(symbols)
+    peers = [p for p in report["pool"] if p["symbol"] in chosen]
+    original_count = len(report["original_symbols"])
+    if not (original_count <= len(peers) <= 5 and len(peers) == len(symbols) == len(chosen)):
+        raise ValueError("Choose distinct peers from the saved shortlist.")
+    return value_peers(dict(report, original_id=report.get("original_id") or report.get("id")), peers)
+
+
+def value_peers(snapshot, peers):
+    subject, key = snapshot["issuer"], snapshot["field"]
+    cautions = list(snapshot.get("source_cautions", []))
     if len(peers) < 4:
         cautions.append("Fewer than four distinct, eligible peers were available.")
     if any(c["market"] != subject["market"] for c in peers):
@@ -391,21 +417,23 @@ def compare_ticker(value, query=scan, now=None, profile=profile_tokens, mapper=p
         cautions.append(
             "At least one peer differs in market capitalization by more than fourfold."
         )
-    if label == "" and peers:
+    if not snapshot["reviewed"] and peers:
         cautions.append(
             "Industry classifications can group companies with different businesses. Review the linked profiles."
         )
     report = dict(
-        issuer=subject,
+        snapshot,
         peers=peers,
-        checked=now.isoformat(timespec="seconds"),
-        metric=None,
-        field=None,
         scenarios=[],
         weakest=peers[-1]["symbol"] if peers else None,
         cautions=cautions,
     )
-    if not recent(issuer, now) or count < 2:
+    usable = [p["multiples"][key] for p in peers if key and positive(p["multiples"][key])]
+    if key and len(usable) < len(peers):
+        cautions.append(
+            "Some peers have missing or nonpositive multiples and are excluded from the median."
+        )
+    if len(usable) < 2:
         report["note"] = (
             "An implied price needs a recent issuer quote and at least two positive peer multiples on a common basis."
         )
@@ -415,11 +443,6 @@ def compare_ticker(value, query=scan, now=None, profile=profile_tokens, mapper=p
         field=key,
         note="The highest-ranked business matches are selected before checking valuation multiples.",
     )
-    usable = [p["multiples"][key] for p in peers if positive(p["multiples"][key])]
-    if len(usable) < len(peers):
-        cautions.append(
-            "Some peers have missing or nonpositive multiples and are excluded from the median."
-        )
     if max(usable) / min(usable) > 5:
         cautions.append(
             f"Positive peer multiples span {min(usable):.1f}× to {max(usable):.1f}×. The implied price is sensitive to this wide spread."
@@ -431,7 +454,7 @@ def compare_ticker(value, query=scan, now=None, profile=profile_tokens, mapper=p
             if p["symbol"] != omitted and positive(p["multiples"][key])
         ]
         mid = median(values) if len(values) >= 2 else None
-        price = issuer["close"] * mid / issuer[key] if mid else None
+        price = subject["price"] * mid / subject["multiples"][key] if mid else None
         base = report["scenarios"][0]["price"] if omitted else price
         report["scenarios"].append(
             dict(

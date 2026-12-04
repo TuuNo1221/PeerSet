@@ -2,6 +2,8 @@
 
 **Enter a stock ticker to select four peers and compare valuations.** The global ticker search works alongside the US advertising technology and cybersecurity watchlists. Each comparison includes peer-selection evidence, a leave-one-out valuation, an editable Excel workbook and one PowerPoint slide.
 
+Open **Edit peers** on a new ticker comparison to swap a company or add a fifth from the ranked shortlist. Compare the original and revised estimates using the same quote, valuation multiple and market snapshot. **What would change my mind?** identifies influential peers, and the issuer’s investment summary explains how the valuation relates to the chart readings. Excel and PowerPoint export the displayed selection.
+
 ## Compare a ticker
 
 Each result includes a one-year price overview for every listing, daily SMA(20), SMA(50), RSI(14) and a short timing assessment. The chart uses five historical opening-price references inferred from TradingView performance fields and the latest price. Technical readings are dated separately from the saved peer valuation. [TradingView performance methodology](https://www.tradingview.com/support/solutions/43000636536-how-is-performance-calculated-in-the-screener/)
