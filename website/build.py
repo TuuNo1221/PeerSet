@@ -1,7 +1,7 @@
-"""Build the independently deployable public website from the shared PeerSet UI."""
+"""Build the Pages artifact from the shared PeerSet UI and saved watchlists."""
 import argparse
 from pathlib import Path
-from shutil import copyfile
+from shutil import copyfile, copytree
 import sys
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -39,9 +39,7 @@ def page(name):
 
 def build(dest, db):
     site = dest / "public"
-    workflows = dest / ".github/workflows"
     site.mkdir(parents=True, exist_ok=True)
-    workflows.mkdir(parents=True, exist_ok=True)
     for local, hosted in (("compare.html", "index.html"), ("index.html", "sector.html")):
         (site / hosted).write_text(page(local), "utf-8")
     for name in ("app.js", "compare.js", "technicals.js", "messages.js", "preferences.js", "styles.css"):
@@ -49,14 +47,12 @@ def build(dest, db):
     for name in ("worker.js", "web.js"):
         copyfile(HERE / name, site / name)
     pack(site / "engine.zip", ["peerset/" + n for n in ("__init__.py", "discovery.py", "market.py", "sectors.json", "peer_export.py", "export.py", "model.py", "templates/slide.pptx")], "browser_engine.py")
-    pack(dest / ".github/sector-tools.zip", ["peerset/sector.py", "peerset/templates/model.xlsx", "cases/nexxen-adtech/case.json", "cases/nexxen-adtech/inputs.json"])
-    copyfile(HERE / "pages.yml", workflows / "pages.yml")
-    copyfile(HERE / "refresh.py", dest / ".github/refresh.py")
-    copyfile(ROOT / "LICENSE", dest / "LICENSE")
-    copyfile(HERE / "README.md", dest / "README.md")
-    if db and not db.is_file():
-        raise ValueError("The seed database does not exist.")
-    publish(site / "data", SectorStore(db) if db else None)
+    if db:
+        if not db.is_file():
+            raise ValueError("The seed database does not exist.")
+        publish(site / "data", SectorStore(db))
+    else:
+        copytree(HERE / "data", site / "data", dirs_exist_ok=True)
 
 
 if __name__ == "__main__":

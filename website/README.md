@@ -12,4 +12,4 @@ Saved results stay in the visitor's browser. Opening a shared result link in ano
 
 The comparison engine loads on the first lookup using Pyodide. English, Traditional Chinese, Simplified Chinese, and day and night modes are available in the header.
 
-For local preview, run `python -m http.server 8000 --directory public` and open `http://localhost:8000/`.
+From the repository root, run `python website/build.py build/website` and then `python -m http.server 8000 --directory build/website/public`. Open `http://localhost:8000/` to try the same artifact GitHub Pages deploys.

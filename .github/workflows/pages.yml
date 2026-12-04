@@ -17,21 +17,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        if: github.event_name != 'push'
         with:
           python-version: '3.12'
       - name: Refresh sector snapshots after the US close
         if: github.event_name != 'push'
         run: |
-          python .github/refresh.py
-          git add public/data
+          python website/refresh.py
+          git add website/data
           if ! git diff --cached --quiet; then
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh published watchlists"
             git push
           fi
+      - run: python website/build.py build/website
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: build/website/public
   deploy:
     needs: site
     runs-on: ubuntu-latest

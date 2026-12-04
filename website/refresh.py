@@ -51,10 +51,6 @@ def publish(data, source=None):
 
 
 if __name__ == "__main__":
-    root = Path.cwd()
-    with TemporaryDirectory() as tmp:
-        for name in (root / "public/engine.zip", root / ".github/sector-tools.zip"):
-            with ZipFile(name) as archive:
-                archive.extractall(tmp)
-        sys.path.insert(0, tmp)
-        publish(root / "public/data")
+    folder = Path(__file__).resolve().parent
+    sys.path.insert(0, str(folder.parent))
+    publish(folder / "data")
