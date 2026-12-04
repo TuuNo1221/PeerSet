@@ -152,7 +152,12 @@ def group(ticker):
     return "", set()
 
 
-def collect_candidates(issuer, query):
+def parallel_map(function, values):
+    with ThreadPoolExecutor(max_workers=3) as workers:
+        return list(workers.map(function, values))
+
+
+def collect_candidates(issuer, query, mapper=parallel_map):
     cap = issuer["market_cap_basic"]
     filters = [
         rule("industry", "equal", issuer["industry"]),
@@ -183,9 +188,8 @@ def collect_candidates(issuer, query):
             }
         )
     pool = {}
-    with ThreadPoolExecutor(max_workers=3) as workers:
-        for rows in workers.map(query, requests):
-            pool.update((r["symbol"], r) for r in rows)
+    for rows in mapper(query, requests):
+        pool.update((r["symbol"], r) for r in rows)
     return list(pool.values()), label, tickers
 
 
@@ -270,7 +274,7 @@ def recent(row, now):
     )
 
 
-def rank(issuer, candidates, label, curated, now, profile):
+def rank(issuer, candidates, label, curated, now, profile, mapper=parallel_map):
     ordered = []
     for p in candidates:
         reviewed = p["market"] == "america" and p["name"] in curated
@@ -305,8 +309,7 @@ def rank(issuer, candidates, label, curated, now, profile):
         if len(shortlist) == 12:
             break
     symbols = [issuer["symbol"]] + [entry[2] for entry in shortlist]
-    with ThreadPoolExecutor(max_workers=3) as workers:
-        documents = list(workers.map(terms_or_empty, [(profile, s) for s in symbols]))
+    documents = list(mapper(terms_or_empty, [(profile, s) for s in symbols]))
     weights = {
         w: 1 + log((len(documents) + 1) / (1 + sum(w in doc for doc in documents)))
         for w in set().union(*documents)
@@ -361,11 +364,11 @@ def display(row, reason):
     )
 
 
-def compare_ticker(value, query=scan, now=None, profile=profile_tokens):
+def compare_ticker(value, query=scan, now=None, profile=profile_tokens, mapper=parallel_map):
     now = now or datetime.now(timezone.utc)
     issuer = resolve(value, query)
-    candidates, label, curated = collect_candidates(issuer, query)
-    selected = rank(issuer, candidates, label, curated, now, profile)
+    candidates, label, curated = collect_candidates(issuer, query, mapper)
+    selected = rank(issuer, candidates, label, curated, now, profile, mapper)
     peers = [display(p, why) for p, why in selected]
     # Prefer P/B for financial firms. Select by available coverage before preference.
     finance = issuer["sector"] == "Finance"

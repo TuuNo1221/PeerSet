@@ -37,7 +37,7 @@ function renderMenu(data) {
   recent.replaceChildren();
   wire.replaceChildren();
   for (const s of data.sectors) {
-    const a = menuLink("/?sector=" + encodeURIComponent(s.id), "sector-tile");
+    const a = menuLink((window.PeerWeb ? "sector.html" : "/") + "?sector=" + encodeURIComponent(s.id), "sector-tile");
     const top = node("div", "");
     top.className = "tile-head";
     const arrow = node("span", "↗");
@@ -62,7 +62,7 @@ function renderMenu(data) {
   }
   for (const r of data.recent) {
     const a = menuLink(
-      "/compare?id=" + encodeURIComponent(r.id),
+      "?id=" + encodeURIComponent(r.id) + "&ticker=" + encodeURIComponent(r.symbol),
       "history-line",
     );
     const issuer = node("div", "");
@@ -118,7 +118,7 @@ async function showMenu() {
     return;
   }
   try {
-    const response = await fetch("/api/desk");
+    const response = window.PeerWeb ? await PeerWeb.desk() : await fetch("/api/desk");
     if (!response.ok) throw Error("unavailable");
     overview = await response.json();
     renderMenu(overview);
@@ -200,10 +200,11 @@ function render(r) {
     .filter(Boolean)
     .map(PeerUI.text)
     .join(" ");
-  el("export").href = "/api/comparison/export?id=" + encodeURIComponent(r.id);
+  if (window.PeerWeb) PeerWeb.bindExport(el("export"), r);
+  else el("export").href = "/api/comparison/export?id=" + encodeURIComponent(r.id);
   el("content").hidden = false;
   el("ticker").value = firm.symbol;
-  history.replaceState(null, "", "/compare?id=" + encodeURIComponent(r.id));
+  history.replaceState(null, "", "?id=" + encodeURIComponent(r.id) + (window.PeerWeb ? "&ticker=" + encodeURIComponent(firm.symbol) : ""));
   PeerUI.translate();
 }
 async function lookup(ticker, id) {
@@ -222,7 +223,7 @@ async function lookup(ticker, id) {
     const url = id
       ? "/api/comparison?id=" + encodeURIComponent(id)
       : "/api/compare?ticker=" + encodeURIComponent(ticker);
-    const response = await fetch(
+    const response = window.PeerWeb ? await PeerWeb.comparison(ticker, id) : await fetch(
       url,
       id ? {} : { method: "POST", headers: { "X-PeerSet": "dashboard" } },
     );
@@ -230,7 +231,7 @@ async function lookup(ticker, id) {
     if (!response.ok) {
       for (const c of data.choices || []) {
         const a = node("a", c.symbol + " · " + c.name);
-        a.href = "/compare?ticker=" + encodeURIComponent(c.symbol);
+        a.href = "?ticker=" + encodeURIComponent(c.symbol);
         el("choices").append(a);
       }
       throw Error(data.error || "Lookup failed.");

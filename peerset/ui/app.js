@@ -39,7 +39,7 @@ function movement(row) {
   return s.length > 1 ? (s.at(-1)[1] / s.at(-2)[1] - 1) * 100 : null;
 }
 async function request(path, opts) {
-  const res = await fetch(path, opts),
+  const res = window.PeerWeb ? await PeerWeb.snapshot($("sector").value) : await fetch(path, opts),
     body = await res.json();
   if (!res.ok) throw Error(body.error || res.statusText);
   return body;
@@ -324,10 +324,9 @@ function comps() {
     money(item.price) +
     " &nbsp; " +
     pct(item.change_pct) +
-    '</strong></div><a class="download" href="/api/export?sector=adtech&amp;id=' +
-    esc(s.id) +
-    "&amp;exclude=" +
-    esc(exclusion) +
+    '</strong></div><a class="download" href="' +
+    (window.PeerWeb ? "data/adtech-" + encodeURIComponent(exclusion) + ".zip" :
+      "/api/export?sector=adtech&amp;id=" + esc(s.id) + "&amp;exclude=" + esc(exclusion)) +
     '">Download Excel + slide ↓</a>';
   $("omit").onchange = (e) => {
     exclusion = e.target.value;

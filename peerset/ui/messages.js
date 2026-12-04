@@ -1,5 +1,9 @@
 // UI copy in Traditional Chinese and Simplified Chinese, keyed by its English source.
 const messages = {
+  "Reload published data": ["重新載入已發布數據", "重新加载已发布数据"],
+  "Watchlists update after the US close on trading weekdays.": ["追蹤名單於美股交易日收市後更新。", "跟踪列表于美股交易日收盘后更新。"],
+  "The browser valuation engine could not load. Please retry.": ["瀏覽器未能載入估值工具，請重試。", "浏览器未能加载估值工具，请重试。"],
+  "Browser ranking uses industry, size, financials and geography. Company profile text is unavailable.": ["網頁版按行業、規模、財務數據及地區排列同業，未有採用公司簡介文字。", "网页版按行业、规模、财务数据及地区排列同业，未采用公司简介文字。"],
   "Research navigation": ["研究導覽", "研究导航"],
   "Research menu": ["研究選單", "研究菜单"],
   "Find comparable companies and see how each peer affects the valuation.": [
