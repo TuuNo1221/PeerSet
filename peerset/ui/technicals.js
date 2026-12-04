@@ -2,27 +2,37 @@
 
 const PeerTechnicals = (() => {
   const horizons = ["1Y", "6M", "3M", "1M", "1W", "Latest"];
+  const returns = ["Perf.Y", "Perf.6M", "Perf.3M", "Perf.1M", "Perf.W"];
+  const pivots = ["S3", "S2", "S1", "Middle", "R1", "R2", "R3"].map(key => "Pivot.M.Classic." + key);
   const fields = ["close", "currency", "last_bar_update_time", "SMA20", "SMA50", "RSI",
-    "Perf.Y", "Perf.6M", "Perf.3M", "Perf.1M", "Perf.W"];
+    ...returns, ...pivots];
   const positive = value => Number.isFinite(value) && value > 0;
   let active, readings, controller, failed;
 
   function points(row) {
     if (!positive(row.close)) return horizons.map(() => null);
     // TradingView measures performance from the opening price of the reference bar.
-    return [...fields.slice(6).map(key => {
+    return [...returns.map(key => {
       const change = row[key];
       const price = row.close / (1 + change / 100);
       return Number.isFinite(change) && change > -100 && positive(price) ? price : null;
     }), row.close];
   }
 
-  function outlook(row, now = Date.now()) {
+  function fresh(row, now) {
     const age = now - row.last_bar_update_time * 1000;
-    if (!positive(row.last_bar_update_time) || age > 7 * 86400000 || age < -300000)
+    return positive(row.last_bar_update_time) && age <= 7 * 86400000 && age >= -300000;
+  }
+
+  function completeIndicators(row) {
+    return [row.close, row.SMA20, row.SMA50].every(positive) &&
+      Number.isFinite(row.RSI) && row.RSI >= 0 && row.RSI <= 100;
+  }
+
+  function outlook(row, now = Date.now()) {
+    if (!fresh(row, now))
       return ["Dated reading", "Refresh the quote before making a timing decision."];
-    if (![row.close, row.SMA20, row.SMA50].every(positive) ||
-        !Number.isFinite(row.RSI) || row.RSI < 0 || row.RSI > 100)
+    if (!completeIndicators(row))
       return ["Limited data", "Wait for a complete set of daily readings before assessing momentum."];
     const up = row.close > row.SMA20 && row.SMA20 > row.SMA50;
     const down = row.close < row.SMA20 && row.SMA20 < row.SMA50;
@@ -53,6 +63,60 @@ const PeerTechnicals = (() => {
   const number = n => new Intl.NumberFormat(PeerUI.locale, {
     maximumFractionDigits: n > 0 && n < 1 ? 5 : 2
   }).format(n);
+
+  function investmentPlan(row, now = Date.now()) {
+    if (!row || !fresh(row, now) || !completeIndicators(row) || !row.currency)
+      return {message:"A recent quote, currency and complete indicators are needed to suggest prices."};
+    const levels = [...new Set(pivots.map(k => row[k]).filter(positive))].sort((a,b) => a-b);
+    if (levels.length < 2)
+      return {message:"There are too few monthly price levels to give a buy or sell reference."};
+
+    const support = levels.filter(p => p <= row.close).at(-1);
+    const higher = levels.filter(p => p > row.close);
+    const favorable = row.close > row.SMA20 && row.SMA20 > row.SMA50 && row.RSI >= 50;
+    // In an uptrend, monitor a pullback. Otherwise require a breakout and a retest.
+    const pullback = favorable && support !== undefined;
+    const entry = pullback ? support : higher[0];
+    const sell = pullback ? higher[0] : higher[1];
+    if (!entry) return {message:"Price is beyond the available levels. Wait for a new range before planning an entry."};
+    return {mode:pullback ? "pullback" : "breakout", entry, sell, extended:pullback && row.RSI >= 70};
+  }
+
+  function summary(row) {
+    const section = element("section", "", "investment-summary");
+    section.append(element("h4","Investment summary"));
+    const plan = investmentPlan(row);
+    if (plan.message) {
+      section.append(element("p",plan.message));
+      return section;
+    }
+    const pullback = plan.mode === "pullback";
+    const stance = plan.extended ? "The rally looks stretched. Wait for a pullback." :
+      pullback ? "The trend is rising. Watch for a pullback." :
+      "Wait for the price to prove it can move higher.";
+    section.append(element("p",stance,"plan-stance"));
+    const list = element("dl", "", "plan-levels");
+    function line(label, level, explanation) {
+      const item = element("div");
+      const term = element("dt", label);
+      if (level !== undefined) {
+        const value = number(level);
+        term.append(element("strong", "≈ " + value + " " + row.currency));
+      }
+      item.append(term, element("dd",explanation));
+      list.append(item);
+    }
+    line("Possible buy", plan.entry, pullback ?
+      "Consider buying only if a dip to this area rebounds and the day closes above it." :
+      "Watch for a daily close above this level, then a pullback that holds it before considering a buy.");
+    line("Consider selling some", plan.sell, plan.sell === undefined ?
+      "No higher monthly level is available for a sell reference." :
+      "If you hold shares and the rally stalls near this price, consider selling part of your position.");
+    line("When to reconsider", plan.entry,
+      "After entry, a daily close back below this level weakens the case for holding.");
+    section.append(list);
+    return section;
+  }
 
   function valuationContext(report) {
     const quote = report.issuer.price;
@@ -106,6 +170,8 @@ const PeerTechnicals = (() => {
     list.replaceChildren();
     for (const [i, company] of [active.issuer, ...active.peers].entries()) {
       const card = element("article", "", "panel technical-card");
+      card.id = "plan-" + company.symbol;
+      card.tabIndex = -1;
       const meta = element("div", "", "technical-meta");
       const explore = element("button", "Explore chart", "chart-open");
       explore.type = "button";
@@ -116,6 +182,7 @@ const PeerTechnicals = (() => {
       const row = readings?.get(company.symbol);
       if (!row) {
         card.append(element("p", readings || failed ? "Market history unavailable for this listing." : "Loading market history…"));
+        if (readings || failed) card.append(summary(null));
         continue;
       }
       const quote = element("div", "", "technical-quote");
@@ -124,7 +191,7 @@ const PeerTechnicals = (() => {
         const stamp = new Date(row.last_bar_update_time*1000).toISOString().slice(0,16).replace("T"," ")+" UTC";
         quote.append(element("time",stamp));
       }
-      card.append(quote, plot(points(row), row.currency || "", company.symbol));
+      card.append(quote, plot(points(row), row.currency || "", company.symbol), summary(row));
       const indicators = element("dl", "", "technical-values");
       for (const [key, label] of [["SMA20","20-day SMA"],["SMA50","50-day SMA"],["RSI","RSI (14)"]]) {
         const cell = element("div");
@@ -133,7 +200,9 @@ const PeerTechnicals = (() => {
         indicators.append(cell);
       }
       const [trend, guidance] = outlook(row);
-      card.append(indicators, element("strong",trend,"technical-trend"),element("p",guidance));
+      const detail = element("details","","indicator-details");
+      detail.append(element("summary","Technical indicators"), indicators, element("strong",trend,"technical-trend"),element("p",guidance));
+      card.append(detail);
       if (i === 0) {
         const context = valuationContext(active);
         if (context) card.append(context);
@@ -198,5 +267,5 @@ const PeerTechnicals = (() => {
     }
   }
 
-  return {show, points, outlook};
+  return {show, points, outlook, investmentPlan};
 })();

@@ -4,9 +4,27 @@ const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const code = readFileSync(path.join(__dirname, "../peerset/ui/technicals.js"), "utf8");
-const { points, outlook } = vm.runInNewContext(code + "\nPeerTechnicals;");
+const { points, outlook, investmentPlan } = vm.runInNewContext(code + "\nPeerTechnicals;");
 const now = 1796346901000;
 const quote = {close:120, SMA20:115, SMA50:108, RSI:58, last_bar_update_time:now/1000};
+
+const levels = {...quote, currency:"USD", "Pivot.M.Classic.S1":100,
+  "Pivot.M.Classic.Middle":110,"Pivot.M.Classic.R1":130,"Pivot.M.Classic.R2":150};
+test("buy and sale levels reflect trend, nearby prices and available coverage", () => {
+  const up = investmentPlan(levels, now);
+  assert.deepEqual([up.mode, up.entry, up.sell], ["pullback",110,130]);
+  assert.equal(investmentPlan({...levels,RSI:71},now).extended,true);
+  const weak = investmentPlan({...levels,SMA20:122,RSI:42},now);
+  assert.deepEqual([weak.mode,weak.entry,weak.sell],["breakout",130,150]);
+  assert.equal(investmentPlan({...levels,close:130},now).entry,130);
+  assert.equal(investmentPlan({...levels,close:170},now).sell,undefined);
+  assert.ok(investmentPlan({...levels,close:170,SMA20:180},now).message);
+  assert.ok(investmentPlan(quote,now).message);
+  assert.ok(investmentPlan({...quote,currency:"USD","Pivot.M.Classic.Middle":110},now).message);
+  assert.ok(investmentPlan({...levels,RSI:null},now).message);
+  assert.ok(investmentPlan(levels,now+8*86400000).message);
+  assert.ok(investmentPlan(null,now).message);
+});
 
 test("price references use historical opens and leave missing periods empty", () => {
   const result = points({close:120, "Perf.Y":20, "Perf.W":-20, "Perf.6M":null, "Perf.3M":-100, "Perf.1M":0});

@@ -25,6 +25,18 @@
 .technical-card .valuation-context { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; }
 .technical-method { margin-top: 10px; font-size: 13px; }
 .technical-method summary { cursor: pointer; }
+.investment-summary { margin: 6px 0 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.investment-summary h4 { margin: 0; font-size: 16px; }
+.summary-shortcut { display: inline-block; margin-top: 4px; font-size: 12px; }
+.technical-card[id] { scroll-margin-top: 12px; }
+.investment-summary p { margin: 4px 0 0; }
+.plan-stance { color: var(--ink); }
+.plan-levels { margin: 10px 0 0; display: grid; gap: 10px; }
+.plan-levels dt { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; font-weight: 600; }
+.plan-levels strong { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-levels dd { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.indicator-details { padding-top: 9px; border-top: 1px solid var(--line); }
+.indicator-details summary { cursor: pointer; font-size: 13px; color: var(--link); }
 .chart-open { color: var(--link); background: transparent; border: 0; padding: 4px; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 #chart-dialog { width: min(980px, 96vw); max-width: 96vw; padding: 0; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--paper); }
 #chart-dialog::backdrop { background: rgb(10 15 24 / 65%); }
