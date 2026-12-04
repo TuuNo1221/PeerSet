@@ -22,7 +22,7 @@ def pack(dest, names, extra=None):
 
 def page(name):
     text = (ROOT / "peerset/ui" / name).read_text("utf-8")
-    for asset in ("messages.js", "preferences.js", "app.js", "compare.js", "styles.css"):
+    for asset in ("messages.js", "preferences.js", "app.js", "compare.js", "technicals.js", "styles.css"):
         text = text.replace('"/' + asset + '"', '"' + asset + '"')
     text = text.replace('href="/compare', 'href="index.html').replace('action="/compare"', 'action="index.html"')
     text = text.replace('href="/?', 'href="sector.html?').replace('href="/"', 'href="sector.html"')
@@ -44,7 +44,7 @@ def build(dest, db):
     workflows.mkdir(parents=True, exist_ok=True)
     for local, hosted in (("compare.html", "index.html"), ("index.html", "sector.html")):
         (site / hosted).write_text(page(local), "utf-8")
-    for name in ("app.js", "compare.js", "messages.js", "preferences.js", "styles.css"):
+    for name in ("app.js", "compare.js", "technicals.js", "messages.js", "preferences.js", "styles.css"):
         copyfile(ROOT / "peerset/ui" / name, site / name)
     for name in ("worker.js", "web.js"):
         copyfile(HERE / name, site / name)

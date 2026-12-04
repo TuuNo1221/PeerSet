@@ -4,6 +4,8 @@
 
 ## Compare a ticker
 
+Each result includes a one-year price overview for every listing, daily SMA(20), SMA(50), RSI(14) and a short timing assessment. The chart uses five historical opening-price references inferred from TradingView performance fields and the latest price. Technical readings are dated separately from the saved peer valuation. [TradingView performance methodology](https://www.tradingview.com/support/solutions/43000636536-how-is-performance-calculated-in-the-screener/)
+
 [Try PeerSet in your browser](https://tuuno1221.github.io/PeerSet-Web/). The website runs ticker lookup and valuation in the browser and publishes dated sector watchlists. Build the standalone Pages repository with `python website/build.py build/website`.
 
 Open `/compare` for the research menu. Sector watchlists show the latest saved close, median session return and number of companies priced. Recent comparisons reopen the original valuation inputs. The filing wire links to the latest disclosures in the saved watchlists. Example tickers and watchlist shortcuts are available on the first visit.

@@ -8,6 +8,7 @@
     <script src="/messages.js"></script>
     <script src="/preferences.js"></script>
     <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/technicals.js"></script>
     <script defer src="/compare.js"></script>
   </head>
   <body>
@@ -139,6 +140,25 @@
               <tbody id="rows"></tbody>
             </table>
           </div>
+        </section>
+        <section class="price-section" aria-labelledby="technical-title">
+          <h2 id="technical-title">Price history and technical outlook</h2>
+          <p>Charts show opening prices at five lookbacks and the latest quote. Each listing uses its own currency. Technical readings refresh when you open a comparison.</p>
+          <div id="technical-cards" class="technical-cards"></div>
+          <dialog id="chart-dialog" aria-labelledby="chart-dialog-title">
+            <div class="chart-toolbar">
+              <h3 id="chart-dialog-title"></h3>
+              <a id="chart-external" target="_blank" rel="noopener noreferrer">Full chart ↗</a>
+              <form method="dialog"><button>Close chart</button></form>
+            </div>
+            <div id="chart-frame"></div>
+          </dialog>
+          <details class="technical-method">
+            <summary>How to read these charts</summary>
+            <p>Each point is a separate observation. Historical opens are estimated from TradingView’s published returns. Points are equally spaced by lookback. The latest quote can change during trading.</p>
+            <p>The simple moving averages use 20 and 50 daily bars. RSI measures momentum over 14 bars on a 0–100 scale. The outlook is a timing signal to weigh alongside valuation and company fundamentals.</p>
+            <a href="https://www.tradingview.com/support/solutions/43000636536-how-is-performance-calculated-in-the-screener/" target="_blank" rel="noopener noreferrer">Price methodology ↗</a>
+          </details>
         </section>
         <div class="grid lower">
           <section class="panel">

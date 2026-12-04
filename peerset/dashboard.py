@@ -17,7 +17,7 @@ STATIC = Path(__file__).with_name("ui")
 ASSETS = {"/": ("index.html","text/html"), "/app.js": ("app.js","text/javascript"),
           "/messages.js": ("messages.js","text/javascript"), "/preferences.js": ("preferences.js","text/javascript"),
           "/compare": ("compare.html","text/html"), "/compare.js": ("compare.js","text/javascript"),
-          "/styles.css": ("styles.css","text/css")}
+          "/technicals.js": ("technicals.js","text/javascript"), "/styles.css": ("styles.css","text/css")}
 
 
 def make_handler(store):
@@ -30,7 +30,7 @@ def make_handler(store):
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'")
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://scanner.tradingview.com; frame-src https://s.tradingview.com; frame-ancestors 'none'")
             if download:
                 self.send_header("Content-Disposition", f'attachment; filename="{download}"')
             self.end_headers()

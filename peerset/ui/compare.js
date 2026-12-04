@@ -204,6 +204,7 @@ function render(r) {
   else el("export").href = "/api/comparison/export?id=" + encodeURIComponent(r.id);
   el("content").hidden = false;
   el("ticker").value = firm.symbol;
+  PeerTechnicals.show(r);
   history.replaceState(null, "", "?id=" + encodeURIComponent(r.id) + (window.PeerWeb ? "&ticker=" + encodeURIComponent(firm.symbol) : ""));
   PeerUI.translate();
 }
