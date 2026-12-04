@@ -1,6 +1,37 @@
 * {
   box-sizing: border-box;
 }
+.price-section { margin: 28px 0; }
+.price-section > h2 { margin-bottom: 3px; }
+.price-section > p, .technical-card > small, .technical-card time,
+.technical-meta, .technical-values dt, .technical-method { color: var(--muted); }
+.price-section > p { margin: 0 0 16px; }
+.technical-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+.technical-card { min-width: 0; }
+.technical-meta, .technical-quote { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.technical-meta, .technical-quote time { font-size: 12px; }
+.technical-card h3 { margin: 10px 0 0; }
+.technical-quote { margin-top: 12px; }
+.technical-quote strong { font-size: 20px; }
+.price-plot { display: block; width: 100%; height: auto; margin: 6px 0; }
+.price-plot text { fill: var(--muted); font: 10px sans-serif; }
+.price-plot circle { fill: var(--series0); }
+.price-line { fill: none; stroke: var(--series0); stroke-width: 2.5; stroke-linejoin: round; }
+.price-rule { stroke: var(--line); stroke-width: 1; }
+.technical-values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 12px; padding: 9px 0; border-block: 1px solid var(--line); }
+.technical-values dt { font-size: 12px; }
+.technical-values dd { margin: 2px 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.technical-card > p { margin: 4px 0 0; }
+.technical-card .valuation-context { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; }
+.technical-method { margin-top: 10px; font-size: 13px; }
+.technical-method summary { cursor: pointer; }
+.chart-open { color: var(--link); background: transparent; border: 0; padding: 4px; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+#chart-dialog { width: min(980px, 96vw); max-width: 96vw; padding: 0; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--paper); }
+#chart-dialog::backdrop { background: rgb(10 15 24 / 65%); }
+.chart-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
+.chart-toolbar h3 { margin: 0 auto 0 0; }
+.chart-toolbar form { margin: 0; }
+#chart-frame iframe { width: 100%; height: min(68vh, 620px); display: block; border: 0; }
 body {
   margin: 0;
   background: var(--page-wash), var(--bg);

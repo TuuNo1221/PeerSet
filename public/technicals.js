@@ -1,0 +1,202 @@
+"use strict";
+
+const PeerTechnicals = (() => {
+  const horizons = ["1Y", "6M", "3M", "1M", "1W", "Latest"];
+  const fields = ["close", "currency", "last_bar_update_time", "SMA20", "SMA50", "RSI",
+    "Perf.Y", "Perf.6M", "Perf.3M", "Perf.1M", "Perf.W"];
+  const positive = value => Number.isFinite(value) && value > 0;
+  let active, readings, controller, failed;
+
+  function points(row) {
+    if (!positive(row.close)) return horizons.map(() => null);
+    // TradingView measures performance from the opening price of the reference bar.
+    return [...fields.slice(6).map(key => {
+      const change = row[key];
+      const price = row.close / (1 + change / 100);
+      return Number.isFinite(change) && change > -100 && positive(price) ? price : null;
+    }), row.close];
+  }
+
+  function outlook(row, now = Date.now()) {
+    const age = now - row.last_bar_update_time * 1000;
+    if (!positive(row.last_bar_update_time) || age > 7 * 86400000 || age < -300000)
+      return ["Dated reading", "Refresh the quote before making a timing decision."];
+    if (![row.close, row.SMA20, row.SMA50].every(positive) ||
+        !Number.isFinite(row.RSI) || row.RSI < 0 || row.RSI > 100)
+      return ["Limited data", "Wait for a complete set of daily readings before assessing momentum."];
+    const up = row.close > row.SMA20 && row.SMA20 > row.SMA50;
+    const down = row.close < row.SMA20 && row.SMA20 < row.SMA50;
+    const trend = up ? "Uptrend" : down ? "Downtrend" : "Mixed trend";
+    if (row.RSI >= 70)
+      return [trend, "RSI is at least 70. A strong rally can persist, but a pullback would offer a less extended entry."];
+    if (row.RSI <= 30)
+      return [trend, "RSI is 30 or lower. Look for a recovery above the 20-day average before treating weakness as a buying opportunity."];
+    if (up && row.RSI >= 50)
+      return [trend, "Price is above both averages and momentum supports the rise. Watch whether the 20-day average holds on a pullback."];
+    if (down && row.RSI < 50)
+      return [trend, "Price is below both averages and momentum is weak. A sustained move above the 20-day average would strengthen the case for an entry."];
+    return [trend, "Trend and momentum give no clear entry signal. Wait for price and the moving averages to align before acting."];
+  }
+
+  function element(tag, text, style) {
+    const e = document.createElement(tag);
+    if (text) e.textContent = text;
+    if (style) e.className = style;
+    return e;
+  }
+  function svg(tag, attrs, text) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [name, value] of Object.entries(attrs)) e.setAttribute(name, value);
+    if (text) e.textContent = text;
+    return e;
+  }
+  const number = n => new Intl.NumberFormat(PeerUI.locale, {
+    maximumFractionDigits: n > 0 && n < 1 ? 5 : 2
+  }).format(n);
+
+  function valuationContext(report) {
+    const quote = report.issuer.price;
+    const all = report.scenarios?.find(s => !s.exclude)?.price;
+    const omitted = report.scenarios?.find(s => report.weakest && s.exclude === report.weakest)?.price;
+    if (![quote, all, omitted].every(positive)) return null;
+    const gap = price => new Intl.NumberFormat(PeerUI.locale, {style:"percent",
+      signDisplay:"exceptZero", maximumFractionDigits:1}).format(price/quote-1);
+    const line = element("p", "", "valuation-context");
+    line.append(element("strong","Peer valuation vs saved quote"), document.createElement("br"),
+      element("span","All selected peers"), document.createTextNode(" " + gap(all) + " · "),
+      element("span","Ex " + report.weakest), document.createTextNode(" " + gap(omitted)));
+    if ((all-quote)*(omitted-quote) < 0) {
+      line.append(document.createElement("br"),element("span","Excluding the weakest peer reverses the valuation signal. Review that match before acting."));
+    }
+    return line;
+  }
+
+  function plot(prices, unit, symbol) {
+    const values = prices.filter(positive);
+    if (values.length < 2) return element("p", "Price history unavailable for this listing.");
+    const low = Math.min(...values), high = Math.max(...values);
+    const span = high - low || high * 0.04;
+    const min = low - span * 0.1, max = high + span * 0.1;
+    const chart = svg("svg", {viewBox:"0 0 350 124", class:"price-plot", role:"img",
+      "aria-label": symbol + " · " + unit + " · " + prices.map((n,i) =>
+        PeerUI.text(horizons[i]) + " " + (positive(n) ? number(n) : "—")).join(", ")});
+    const y = n => 91 - 75 * (n-min)/(max-min);
+    for (const v of new Set([high,low])) {
+      chart.append(svg("line",{x1:58, x2:332, y1:y(v), y2:y(v), class:"price-rule"}),
+        svg("text",{x:51,y:y(v)+4,"text-anchor":"end"},number(v)));
+    }
+    let path = "", connected = false;
+    const dots = [];
+    prices.forEach((n,i) => {
+      const x = 65 + i*52;
+      chart.append(svg("text",{x,y:113,"text-anchor":"middle"},PeerUI.text(horizons[i])));
+      if (!positive(n)) { connected = false; return; }
+      path += (connected ? " L" : " M") + x + " " + y(n);
+      connected = true;
+      const dot = svg("circle",{cx:x, cy:y(n), r:3.5});
+      dot.append(svg("title",{},PeerUI.text(horizons[i]) + " · " + number(n) + " " + unit));
+      dots.push(dot);
+    });
+    chart.append(svg("path",{d:path, class:"price-line"}), ...dots);
+    return chart;
+  }
+
+  function draw() {
+    const list = document.getElementById("technical-cards");
+    list.replaceChildren();
+    for (const [i, company] of [active.issuer, ...active.peers].entries()) {
+      const card = element("article", "", "panel technical-card");
+      const meta = element("div", "", "technical-meta");
+      const explore = element("button", "Explore chart", "chart-open");
+      explore.type = "button";
+      explore.onclick = () => openChart(company);
+      meta.append(element("span", i === 0 ? "Reference issuer" : "Selected peer"), explore);
+      card.append(meta, element("h3", company.name), element("small",company.symbol));
+      list.append(card);
+      const row = readings?.get(company.symbol);
+      if (!row) {
+        card.append(element("p", readings || failed ? "Market history unavailable for this listing." : "Loading market history…"));
+        continue;
+      }
+      const quote = element("div", "", "technical-quote");
+      quote.append(element("strong", positive(row.close) ? number(row.close) + " " + (row.currency || "") : "—"));
+      if (positive(row.last_bar_update_time)) {
+        const stamp = new Date(row.last_bar_update_time*1000).toISOString().slice(0,16).replace("T"," ")+" UTC";
+        quote.append(element("time",stamp));
+      }
+      card.append(quote, plot(points(row), row.currency || "", company.symbol));
+      const indicators = element("dl", "", "technical-values");
+      for (const [key, label] of [["SMA20","20-day SMA"],["SMA50","50-day SMA"],["RSI","RSI (14)"]]) {
+        const cell = element("div");
+        const valid = key === "RSI" ? Number.isFinite(row[key]) && row[key]>=0 && row[key]<=100 : positive(row[key]);
+        cell.append(element("dt",label),element("dd",valid ? number(row[key]) : "—"));
+        indicators.append(cell);
+      }
+      const [trend, guidance] = outlook(row);
+      card.append(indicators, element("strong",trend,"technical-trend"),element("p",guidance));
+      if (i === 0) {
+        const context = valuationContext(active);
+        if (context) card.append(context);
+      }
+    }
+    if (failed) {
+      const retry = element("button","Retry price data","primary");
+      retry.onclick = () => { const report = active; active = null; show(report); };
+      list.append(retry);
+    }
+    PeerUI.translate(list);
+  }
+
+  function openChart(company) {
+    const dialog = document.getElementById("chart-dialog");
+    const holder = document.getElementById("chart-frame");
+    const title = company.name + " · " + company.symbol;
+    document.getElementById("chart-dialog-title").textContent = title;
+    document.getElementById("chart-external").href = "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(company.symbol);
+    const frame = element("iframe");
+    frame.title = title;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    const locales = {"zh-Hant":"zh_TW","zh-Hans":"zh_CN"};
+    const params = new URLSearchParams({symbol:company.symbol, interval:"1D", style:"1",
+      theme:document.documentElement.dataset.theme === "night" ? "dark" : "light",
+      locale:locales[document.documentElement.lang] || "en", timezone:"exchange",
+      allow_symbol_change:"0", hidesidetoolbar:"1"});
+    frame.src = "https://s.tradingview.com/widgetembed/?" + params;
+    holder.replaceChildren(frame);
+    dialog.onclose = () => holder.replaceChildren();
+    dialog.showModal();
+  }
+
+  async function show(report) {
+    if (active === report) { draw(); return; }
+    controller?.abort();
+    active = report;
+    readings = null;
+    failed = false;
+    draw();
+    const request = new AbortController();
+    controller = request;
+    const timer = setTimeout(() => request.abort(), 18000);
+    try {
+      const tickers = [report.issuer, ...report.peers].map(c => c.symbol);
+      const response = await fetch("https://scanner.tradingview.com/global/scan", {
+        method:"POST", credentials:"omit", headers:{"Content-Type":"text/plain"},
+        body:JSON.stringify({symbols:{tickers}, columns:fields}), signal:request.signal
+      });
+      if (!response.ok) throw new Error("Market feed unavailable");
+      const payload = await response.json();
+      if (request !== controller) return;
+      readings = new Map(payload.data.map(item => [
+        item.s, Object.fromEntries(fields.map((key,i) => [key,item.d[i]]))
+      ]));
+    } catch {
+      if (request !== controller) return;
+      failed = true;
+    } finally {
+      clearTimeout(timer);
+      if (request === controller) draw();
+    }
+  }
+
+  return {show, points, outlook};
+})();
