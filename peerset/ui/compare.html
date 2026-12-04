@@ -12,7 +12,6 @@
     <script defer src="/compare.js"></script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
     <header>
       <div class="mast shell">
         <a class="brand" href="/"
@@ -22,9 +21,7 @@
           <a aria-current="page" href="/compare">Stock comparison</a
           ><a href="/">Sector monitor</a>
         </nav>
-        <details class="desk-settings">
-          <summary>Settings</summary>
-          <div class="preferences">
+        <div class="preferences">
           <label
             ><span>Language</span
             ><select id="language" aria-label="Language">
@@ -45,22 +42,18 @@
               <option value="night">Night</option>
             </select></label
           >
-          </div>
-        </details>
+        </div>
       </div>
     </header>
-    <main id="main" tabindex="-1" class="shell comparison-desk">
+    <main class="shell comparison-desk">
       <div class="title">
         <div>
+          <p class="eyebrow">Research desk</p>
           <h1 id="heading">Stock comparison</h1>
           <p id="subtitle">
             Find comparable companies and see how each peer affects the
             valuation.
           </p>
-        </div>
-        <div id="report-actions" hidden>
-          <button type="button" id="change-stock" aria-controls="lookup" aria-expanded="false">Change ticker</button>
-          <a class="download" id="export">Excel + slide ↓</a>
         </div>
       </div>
       <form class="ticker-search" id="lookup">
@@ -117,14 +110,6 @@
         </div>
       </section>
       <div id="content" hidden>
-        <div class="report-bar">
-          <nav id="report-nav" aria-label="Report sections">
-            <a href="#overview" aria-current="page">Overview</a>
-            <a href="#peers">Peer comparison</a>
-            <a href="#sensitivity">Sensitivity</a>
-          </nav>
-        </div>
-        <div id="peers" hidden>
         <section class="stats">
           <div><small>Issuer quote</small><strong id="quote"></strong></div>
           <div><small>Peer median</small><strong id="median"></strong></div>
@@ -137,6 +122,7 @@
               <h2>Trading comparison</h2>
               <p id="basis"></p>
             </div>
+            <a class="download" id="export">Excel + slide ↓</a>
           </div>
           <div class="scroll">
             <table>
@@ -155,13 +141,9 @@
             </table>
           </div>
         </section>
-        <section class="panel report-reasons"><h2>Why these peers?</h2><div id="reasons"></div></section>
-        </div>
-        <section id="overview" class="price-section" aria-labelledby="technical-title">
-          <div class="report-heading">
-            <h2 id="technical-title">Company outlook</h2>
-            <label class="company-choice"><span>Company</span><select id="company-choice"></select></label>
-          </div>
+        <section class="price-section" aria-labelledby="technical-title">
+          <h2 id="technical-title">Price history and technical outlook</h2>
+          <p>Charts show opening prices at five lookbacks and the latest quote. Each listing uses its own currency. Technical readings refresh when you open a comparison.</p>
           <div id="technical-cards" class="technical-cards"></div>
           <dialog id="chart-dialog" aria-labelledby="chart-dialog-title">
             <div class="chart-toolbar">
@@ -173,7 +155,6 @@
           </dialog>
           <details class="technical-method">
             <summary>How to read these charts</summary>
-            <p>Charts show opening prices at five lookbacks and the latest quote. Each listing uses its own currency. Technical readings refresh when you open a comparison.</p>
             <p>Each point is a separate observation. Historical opens are estimated from TradingView’s published returns. Points are equally spaced by lookback. The latest quote can change during trading.</p>
             <p>The simple moving averages use 20 and 50 daily bars. RSI measures momentum over 14 bars on a 0–100 scale. The outlook is a timing signal to weigh alongside valuation and company fundamentals.</p>
             <p>The buy and sell references use monthly pivot levels calculated from the previous month’s high, low and closing price. A daily close is the price at the end of the trading session. These short-term scenarios depend on how the stock trades at each level.</p>
@@ -181,12 +162,18 @@
             · <a href="https://www.tradingview.com/support/solutions/43000521824-pivot-points-standard/" target="_blank" rel="noopener noreferrer">How pivot levels work ↗</a>
           </details>
         </section>
-          <section id="sensitivity" hidden class="panel sensitivity-panel">
+        <div class="grid lower">
+          <section class="panel">
+            <h2>Why these peers?</h2>
+            <div id="reasons"></div>
+          </section>
+          <section class="panel">
             <h2>Exclusion sensitivity</h2>
             <p id="weak"></p>
             <div id="scenarios"></div>
             <p id="limits"></p>
           </section>
+        </div>
       </div>
       <footer>
         PeerSet <span>Global equity screening · TradingView</span>
