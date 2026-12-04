@@ -114,6 +114,16 @@ const PeerUI = (() => {
     if (theme === "system") themePaint();
   });
   document.addEventListener("DOMContentLoaded", () => {
+    const settings = document.querySelector(".desk-settings");
+    document.addEventListener("pointerdown", event => {
+      if (settings?.open && !settings.contains(event.target)) settings.open = false;
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && settings?.open) {
+        settings.open = false;
+        settings.querySelector("summary").focus();
+      }
+    });
     const language = document.getElementById("language"),
       mode = document.getElementById("theme");
     const title = document.title;
