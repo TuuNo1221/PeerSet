@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#2A5CE6"><title>Compare my picks · PeerSet</title>
+  <script src="/messages.js"></script><script src="/preferences.js"></script>
+  <link rel="stylesheet" href="/styles.css"><script src="/picks.js" defer></script>
+</head>
+<body>
+  <header><div class="mast shell">
+    <a class="brand" href="/picks"><i class="sky-mark" aria-hidden="true"></i>PeerSet</a>
+    <nav class="desk-nav" aria-label="Research navigation">
+      <a aria-current="page" href="/picks">Compare my picks</a>
+      <a href="/compare">Research desk</a><a href="/sector">Sector monitor</a>
+    </nav>
+    <div class="preferences">
+      <label><span>Language</span><select id="language" aria-label="Language"><option value="en" translate="no">English</option><option value="zh-Hant" translate="no">繁體中文</option><option value="zh-Hans" translate="no">简体中文</option></select></label>
+      <label><span>Theme</span><select id="theme" aria-label="Theme"><option value="system">System</option><option value="day">Day</option><option value="night">Night</option></select></label>
+    </div>
+  </div></header>
+  <main class="shell picks-desk">
+    <div class="title"><div><h1>Compare my picks</h1>
+      <p>Which company fits your idea, which could weather a bad year, and what does the price assume?</p>
+    </div></div>
+    <form class="panel picks-form" id="picks-form">
+      <div class="pick-fields">
+        <label><span>First stock</span><input name="stock" required placeholder="MU" maxlength="40" autocomplete="off" spellcheck="false"></label>
+        <label><span>Second stock</span><input name="stock" required placeholder="SNDK" maxlength="40" autocomplete="off" spellcheck="false"></label>
+        <label><span>Third stock (optional)</span><input name="stock" placeholder="—" maxlength="40" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <label class="pick-question"><span>What matters most to you?</span>
+        <select id="priority">
+          <option value="price">Am I paying too much?</option>
+          <option value="business">Which company fits my idea?</option>
+          <option value="risk">Which could weather a bad year?</option>
+        </select>
+      </label>
+      <div class="pick-actions"><button class="primary" id="compare-picks">Compare my picks</button>
+        <button type="button" class="pick-example" id="pick-example">Try MU vs SNDK</button></div>
+    </form>
+    <p id="pick-status" role="status"></p><div id="pick-choices" class="detail-links"></div>
+    <section id="pick-result" hidden aria-label="Comparison result">
+      <label id="theme-line" class="pick-question" hidden><span>Which trend do you believe in?</span><select id="business-theme"></select></label>
+      <article class="panel pick-verdict" aria-live="polite"><h2 id="pick-headline" tabindex="-1"></h2><p id="pick-reason"></p>
+        <h3>What could change this?</h3><p id="pick-counter"></p></article>
+      <h2>How the companies compare</h2><div id="pick-evidence"></div>
+    </section>
+    <footer>PeerSet <a href="/compare">Research one stock →</a></footer>
+  </main>
+</body></html>

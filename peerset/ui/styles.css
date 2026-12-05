@@ -992,3 +992,24 @@ select {
 .peer-controls select { width: 100%; padding: .5rem; }
 #peer-thesis, .valuation-context { max-width: 78ch; line-height: 1.55; }
 #peer-feedback:empty, #peer-delta:empty { display: none; }
+.picks-desk { max-width: 1040px; }
+.picks-desk .title { margin: 2.5rem 0 1.25rem; }
+.picks-desk .title p { max-width: 66ch; margin: .5rem 0; }
+.picks-form { padding: clamp(16px, 3vw, 30px); }
+.pick-fields, #pick-evidence { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.pick-fields label, .pick-question { display: grid; gap: .4rem; font-size: .9rem; font-weight: 600; }
+.pick-fields input, .pick-question select { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: .75rem; width: 100%; min-width: 0; font: inherit; }
+.pick-fields input { text-transform: uppercase; }
+.pick-question { max-width: 32rem; margin: 1rem 0; }
+.pick-question[hidden] { display: none; }
+.pick-actions, .pick-links { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+.pick-example { color: var(--link); background: transparent; border: 0; text-decoration: underline; padding: .6rem; }
+.pick-verdict { border-inline-start: 4px solid var(--link); margin: 1rem 0 1.5rem; }
+.pick-verdict p, .pick-company p { max-width: 78ch; line-height: 1.55; }
+.pick-company { min-width: 0; }
+.pick-verdict h3, .pick-company h4 { font-size: 1rem; margin-bottom: .3rem; }
+.pick-company > small { display: block; }
+.pick-company > small:not(:first-child) { margin-top: 1rem; }
+.pick-links { margin-top: .75rem; }
+.picks-desk footer { margin-top: 2rem; }
+@media (max-width: 580px) { .pick-fields { grid-template-columns: 1fr 1fr; } .pick-fields label:last-child { grid-column: 1 / -1; } }

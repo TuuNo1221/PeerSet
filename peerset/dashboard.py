@@ -15,6 +15,8 @@ from .sector import SectorStore, valuation_case, valuation_view
 
 STATIC = Path(__file__).with_name("ui")
 ASSETS = {"/": ("index.html","text/html"), "/app.js": ("app.js","text/javascript"),
+          "/picks": ("picks.html","text/html"), "/picks.js": ("picks.js","text/javascript"),
+          "/sector": ("index.html","text/html"),
           "/messages.js": ("messages.js","text/javascript"), "/preferences.js": ("preferences.js","text/javascript"),
           "/compare": ("compare.html","text/html"), "/compare.js": ("compare.js","text/javascript"),
           "/technicals.js": ("technicals.js","text/javascript"), "/styles.css": ("styles.css","text/css")}
@@ -49,7 +51,8 @@ def make_handler(store):
             sector = args.get("sector","adtech")
             try:
                 if method == "GET" and url.path in ASSETS:
-                    file, mime = ASSETS[url.path]
+                    route = "/picks" if url.path == "/" and not args else url.path
+                    file, mime = ASSETS[route]
                     return self.send_data(200,(STATIC/file).read_bytes(),mime)
                 if method == "GET" and url.path == "/api/sectors":
                     return self.send_data(200, {k:v["name"] for k,v in SECTORS.items()})

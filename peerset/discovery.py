@@ -18,7 +18,8 @@ ENDPOINT = "https://scanner.tradingview.com/global/scan"
 FIELDS = (
     "name description type typespecs industry sector market currency market_cap_basic "
     "price_earnings_ttm price_sales_current price_book_fq close is_primary country isin "
-    "logoid total_revenue_yoy_growth_ttm net_margin_ttm last_bar_update_time"
+    "logoid total_revenue_yoy_growth_ttm net_margin_ttm last_bar_update_time "
+    "cash_n_short_term_invest_fq total_current_liabilities_fq fiscal_period_end_fq"
 ).split()
 METRICS = {
     "price_earnings_ttm": "P/E (TTM)",
@@ -345,6 +346,7 @@ def display(row, reason):
     return dict(
         symbol=row["symbol"],
         ticker=row["name"],
+        company_id=row.get("logoid") or row.get("isin") or row["symbol"],
         name=row["description"],
         industry=row["industry"],
         market=row["market"],
@@ -353,6 +355,10 @@ def display(row, reason):
         cap=row["market_cap_basic"],
         growth=row.get("total_revenue_yoy_growth_ttm"),
         margin=row.get("net_margin_ttm"),
+        sector=row.get("sector"),
+        cash=row.get("cash_n_short_term_invest_fq"),
+        current_liabilities=row.get("total_current_liabilities_fq"),
+        quarter_end=row.get("fiscal_period_end_fq"),
         multiples={key: row.get(key) for key in METRICS},
         reason=reason,
         quoted_at=datetime.fromtimestamp(stamp, timezone.utc).isoformat(
