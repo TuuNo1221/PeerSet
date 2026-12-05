@@ -2,6 +2,8 @@
 
 **Compare two or three stocks you already have in mind.** Choose business fit, financial resilience or valuation to see the reason for a preference and what could change it. Try MU and SNDK to compare working memory with flash storage, then switch to resilience to see their cash cushions and FY2023 downturn evidence.
 
+**[Try PeerSet in your browser](https://tuuno1221.github.io/PeerSet/)**
+
 The home page lets you compare a shortlist or research a single ticker. The MU vs SNDK example opens a live comparison. Every shortlist includes a technical evaluation using the quote, 20-day and 50-day simple moving averages, and 14-day RSI from the same listing observation. Select **Which has a stronger price trend?** to make timing the main question. Missing or dated readings prevent a shortlist-wide timing verdict.
 
 Business fit uses reviewed product descriptions for covered companies and industry classifications elsewhere. Resilience measures cash and short-term investments against bills due within one year. Price compares each stock with its own peers and tests whether the conclusion survives removing any one peer. Each company links to its single-stock research desk with charts, source evidence, an editable Excel workbook and a valuation slide.
@@ -12,7 +14,7 @@ Open **Edit peers** on a new ticker comparison to swap a company or add a fifth 
 
 Each result includes a one-year price overview for every listing, daily SMA(20), SMA(50), RSI(14) and a short timing assessment. The chart uses five historical opening-price references inferred from TradingView performance fields and the latest price. Technical readings are dated separately from the saved peer valuation. [TradingView performance methodology](https://www.tradingview.com/support/solutions/43000636536-how-is-performance-calculated-in-the-screener/)
 
-[Try PeerSet in your browser](https://tuuno1221.github.io/PeerSet/). The website runs ticker lookup and valuation in the browser and publishes dated sector watchlists. GitHub Pages builds directly from this repository. To preview locally, run `python website/build.py build/website` followed by `python -m http.server 8000 --directory build/website/public`.
+The website runs ticker lookup and valuation in the browser and publishes dated sector watchlists. GitHub Pages builds directly from this repository. To preview locally, run `python website/build.py build/website` followed by `python -m http.server 8000 --directory build/website/public`.
 
 Open `/compare` for the research menu. Example tickers help you start a valuation. Recent comparisons reopen the original valuation inputs, and the filing wire links to company disclosures.
 
