@@ -4,12 +4,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#2A5CE6"><title>Compare my picks · PeerSet</title>
   <script src="/messages.js"></script><script src="/preferences.js"></script>
-  <link rel="stylesheet" href="/styles.css"><script src="/picks.js" defer></script>
+  <link rel="stylesheet" href="/styles.css"><script src="/technicals.js" defer></script><script src="/picks.js" defer></script>
 </head>
 <body>
   <header><div class="mast shell">
-    <a class="brand" href="/picks"><i class="sky-mark" aria-hidden="true"></i>PeerSet</a>
+    <a class="brand" href="/" aria-label="PeerSet home"><i class="sky-mark" aria-hidden="true"></i>PeerSet</a>
     <nav class="desk-nav" aria-label="Research navigation">
+      <a href="/">Home</a>
       <a aria-current="page" href="/picks">Compare my picks</a>
       <a href="/compare">Research desk</a><a href="/sector">Sector monitor</a>
     </nav>
@@ -33,6 +34,7 @@
           <option value="price">Am I paying too much?</option>
           <option value="business">Which company fits my idea?</option>
           <option value="risk">Which could weather a bad year?</option>
+          <option value="technical">Which has a stronger price trend?</option>
         </select>
       </label>
       <div class="pick-actions"><button class="primary" id="compare-picks">Compare my picks</button>
@@ -44,6 +46,16 @@
       <article class="panel pick-verdict" aria-live="polite"><h2 id="pick-headline" tabindex="-1"></h2><p id="pick-reason"></p>
         <h3>What could change this?</h3><p id="pick-counter"></p></article>
       <h2>How the companies compare</h2><div id="pick-evidence"></div>
+      <section class="pick-technicals" aria-labelledby="timing-title">
+        <h2 id="timing-title">Technical evaluation</h2>
+        <p id="timing-summary"></p>
+        <div id="timing-cards"></div>
+        <details class="technical-method"><summary>How to read these indicators</summary>
+          <p>The 20-day and 50-day averages smooth daily prices. An uptrend here means the price is above the shorter average and the shorter average is above the longer one. A downtrend reverses that order.</p>
+          <p>RSI measures the balance of recent gains and losses on a 0–100 scale. Readings of 70 or higher flag a strong run-up. Readings of 30 or lower flag steep selling. Either condition can persist.</p>
+          <a href="https://www.tradingview.com/support/solutions/43000502338-relative-strength-index-rsi/" target="_blank" rel="noopener noreferrer">RSI methodology ↗</a>
+        </details>
+      </section>
     </section>
     <footer>PeerSet <a href="/compare">Research one stock →</a></footer>
   </main>

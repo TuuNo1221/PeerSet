@@ -22,12 +22,11 @@ def pack(dest, names, extra=None):
 
 def page(name):
     text = (ROOT / "peerset/ui" / name).read_text("utf-8")
-    for asset in ("messages.js", "preferences.js", "app.js", "compare.js", "picks.js", "technicals.js", "styles.css"):
+    for asset in ("messages.js", "preferences.js", "app.js", "compare.js", "picks.js", "home.js", "technicals.js", "styles.css"):
         text = text.replace('"/' + asset + '"', '"' + asset + '"')
     text = text.replace('href="/compare', 'href="desk.html').replace('action="/compare"', 'action="desk.html"')
-    text = text.replace('href="/picks"', 'href="index.html"').replace('href="/sector"', 'href="sector.html"')
-    text = text.replace('href="/?', 'href="sector.html?').replace('href="/"', 'href="sector.html"')
-    text = text.replace('class="brand" href="sector.html"', 'class="brand" href="index.html"')
+    text = text.replace('href="/picks', 'href="picks.html').replace('href="/sector"', 'href="sector.html"')
+    text = text.replace('href="/?', 'href="sector.html?').replace('href="/"', 'href="index.html"')
     text = text.replace('</head>', '  <script src="web.js"></script>\n  </head>')
     if name == "index.html":
         start = text.index('<label class="auto"')
@@ -41,9 +40,9 @@ def page(name):
 def build(dest, db):
     site = dest / "public"
     site.mkdir(parents=True, exist_ok=True)
-    for local, hosted in (("picks.html", "index.html"), ("compare.html", "desk.html"), ("index.html", "sector.html")):
+    for local, hosted in (("home.html", "index.html"), ("picks.html", "picks.html"), ("compare.html", "desk.html"), ("index.html", "sector.html")):
         (site / hosted).write_text(page(local), "utf-8")
-    for name in ("app.js", "compare.js", "picks.js", "technicals.js", "messages.js", "preferences.js", "styles.css"):
+    for name in ("app.js", "compare.js", "picks.js", "home.js", "technicals.js", "messages.js", "preferences.js", "styles.css"):
         copyfile(ROOT / "peerset/ui" / name, site / name)
     for name in ("worker.js", "web.js"):
         copyfile(HERE / name, site / name)

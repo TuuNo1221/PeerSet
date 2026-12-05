@@ -120,6 +120,39 @@ function decidePicks(reports, priority, theme, now=Date.now()) {
     t("Check the weakest peer match and see whether the next earnings report changes the gap.")];
 }
 
+function technicalPicks(firms, now) {
+  const readings = firms.map(company => {
+    const row = {...company.indicators, close:company.price,
+      last_bar_update_time:Date.parse(company.quoted_at) / 1000};
+    const [trend, guidance] = PeerTechnicals.outlook(row, now);
+    return {company, row, trend, guidance};
+  });
+  let verdict;
+  if (readings.some(r => r.trend === "Limited data" || r.trend === "Dated reading")) {
+    verdict = [pickText("The timing comparison is incomplete."),
+      pickText("At least one stock has missing or dated indicators. The available readings are shown below."),
+      pickText("Run the comparison again when each stock has a recent price and all three indicators.")];
+  } else {
+    const rising = readings.filter(r => r.trend === "Uptrend");
+    const aligned = rising.filter(r => r.row.RSI >= 50 && r.row.RSI < 70);
+    const tickers = group => group.map(r => r.company.ticker).join(", ");
+    const breakdown = readings.map(r => r.company.ticker + " · " + PeerUI.text(r.trend)).join(" / ");
+    if (aligned.length) {
+      verdict = [pickText("Uptrend with moderate momentum: {0}.", tickers(aligned)),
+        pickText("These readings put the price above both moving averages, with RSI from 50 to below 70."),
+        pickText("A close below the 20-day average can weaken an uptrend. Recheck momentum after the next close.")];
+    } else if (rising.length) {
+      verdict = [pickText("Trending up: {0}.", tickers(rising)),
+        pickText("The averages point up, but RSI shows either a stretched rally or weak momentum. Check the reading for each stock."),
+        pickText("Watch whether price holds its 20-day average and RSI settles between 50 and 70.")];
+    } else {
+      verdict = [pickText("None of these stocks is in a confirmed uptrend."), breakdown,
+        pickText("Look for price to close above the 20-day average and for that average to move above the 50-day average.")];
+    }
+  }
+  return {readings, verdict};
+}
+
 function mountPicks() {
   const $=id=>document.getElementById(id);
   const args=new URLSearchParams(location.search);
@@ -136,6 +169,27 @@ function mountPicks() {
     if(external){a.target="_blank";a.rel="noopener noreferrer";}
     return a;
   }
+  function renderTechnicals(readings) {
+    const cards = $("timing-cards");
+    cards.replaceChildren();
+    for (const {company, row, trend, guidance} of readings) {
+      const card = make("article", "");
+      card.className = "panel timing-card";
+      card.append(make("h3", company.ticker), make("strong", PeerUI.text(trend)), make("p", PeerUI.text(guidance)));
+      const values = make("dl", "");
+      for (const [label, value] of [["Price", row.close], ["20-day SMA", row.SMA20],
+        ["50-day SMA", row.SMA50], ["RSI (14)", row.RSI]]) {
+        const isRSI = label === "RSI (14)";
+        const valid = Number.isFinite(value) && (isRSI ? value >= 0 && value <= 100 : value > 0);
+        const unit = !isRSI && company.currency ? " " + company.currency : "";
+        values.append(make("dt", PeerUI.text(label)), make("dd", valid ? pickNumber(value) + unit : "—"));
+      }
+      card.append(values);
+      if (company.quoted_at) card.append(make("small",
+        pickText("Quote: {0}", company.quoted_at.slice(0,16).replace("T"," ")+" UTC")));
+      cards.append(card);
+    }
+  }
   function render() {
     if(!reports.length) return;
     const firms=reports.map(r=>r.issuer), previous=themes.value;
@@ -149,8 +203,15 @@ function mountPicks() {
     if(Array.from(themes.options).some(o=>o.value===previous)) themes.value=previous;
     $("theme-line").hidden=priority.value!=="business";
     const now=Date.now();
-    const verdict=decidePicks(reports,priority.value,themes.value,now);
+    const technical = technicalPicks(firms, now);
+    const timingFirst = priority.value === "technical";
+    const verdict = timingFirst ? technical.verdict : decidePicks(reports,priority.value,themes.value,now);
     ["pick-headline","pick-reason","pick-counter"].forEach((id,i)=>$(id).textContent=verdict[i]);
+    $("timing-summary").textContent = timingFirst ? "" : technical.verdict[0];
+    const timing = $("timing-title").parentElement;
+    if (timingFirst) $("pick-counter").parentElement.after(timing);
+    else $("pick-evidence").after(timing);
+    renderTechnicals(technical.readings);
     const evidence=$("pick-evidence"); evidence.replaceChildren();
     for(const r of reports) {
       const c=r.issuer, profile=pickProfiles[c.symbol], card=make("article","");
@@ -223,5 +284,6 @@ function mountPicks() {
     inputs[0].value="MU";inputs[1].value="SNDK";inputs[2].value="";
     priority.value="business";themes.replaceChildren();form.requestSubmit();
   };
+  if (args.get("example") === "memory") $("pick-example").click();
 }
 if(typeof document!=="undefined") mountPicks();

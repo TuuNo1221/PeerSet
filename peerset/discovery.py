@@ -19,7 +19,7 @@ FIELDS = (
     "name description type typespecs industry sector market currency market_cap_basic "
     "price_earnings_ttm price_sales_current price_book_fq close is_primary country isin "
     "logoid total_revenue_yoy_growth_ttm net_margin_ttm last_bar_update_time "
-    "cash_n_short_term_invest_fq total_current_liabilities_fq fiscal_period_end_fq"
+    "cash_n_short_term_invest_fq total_current_liabilities_fq fiscal_period_end_fq SMA20 SMA50 RSI"
 ).split()
 METRICS = {
     "price_earnings_ttm": "P/E (TTM)",
@@ -387,6 +387,7 @@ def compare_ticker(value, query=scan, now=None, profile=profile_tokens, mapper=p
     ]
     _, _, key = max(choices, default=(0, 0, None))
     subject = display(issuer, "Reference issuer")
+    subject["indicators"] = {key: issuer.get(key) for key in ("SMA20", "SMA50", "RSI")}
     field = key if recent(issuer, now) else None
     report = dict(issuer=subject, checked=now.isoformat(timespec="seconds"),
                   pool=pool, original_symbols=[p["symbol"] for p in peers],

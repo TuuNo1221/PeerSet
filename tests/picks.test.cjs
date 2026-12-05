@@ -6,6 +6,18 @@ const path = require("node:path");
 const code = readFileSync(path.join(__dirname, "../peerset/ui/picks.js"), "utf8");
 const decide = vm.runInNewContext(code+"\ndecidePicks", {PeerUI:{locale:"en",text:s=>s}});
 const now = Date.UTC(2026,11,5);
+test("timing keeps tied picks, flags extended momentum and withholds comparisons with stale data",()=>{
+  const indicators=readFileSync(path.join(__dirname,"../peerset/ui/technicals.js"),"utf8");
+  const compare=vm.runInNewContext(indicators+"\n"+code+"\ntechnicalPicks",{PeerUI:{locale:"en",text:s=>s}});
+  const firm={ticker:"AAA",price:100,quoted_at:new Date(now).toISOString(),indicators:{SMA20:95,SMA50:90,RSI:50}};
+  const other={...firm,ticker:"BBB"};
+  assert.match(compare([firm,other],now).verdict[0],/AAA, BBB/);
+  assert.match(compare([firm,{...other,indicators:{...firm.indicators,RSI:70}}],now).verdict[0],/AAA\.$/);
+  assert.match(compare([{...firm,price:85},{...other,price:80}],now).verdict[0],/None/);
+  assert.match(compare([{...firm,price:85},{...other,indicators:{...firm.indicators,RSI:73}}],now).verdict[0],/Trending up: BBB/);
+  for(const partial of [{...other,indicators:{}},{...other,quoted_at:"2020-01-01"}])
+    assert.match(compare([firm,partial],now).verdict[0],/incomplete/);
+});
 function stock(ticker, prices, extra={}) {
   return {issuer:{ticker,symbol:"NASDAQ:"+ticker,industry:"Semiconductors",price:100,
     quoted_at:new Date(now).toISOString(),quarter_end:now/1000-86400,cash:100,
