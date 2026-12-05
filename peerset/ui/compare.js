@@ -30,36 +30,10 @@ function menuLink(href, className) {
   return a;
 }
 function renderMenu(data) {
-  const sectors = el("desk-sectors"),
-    recent = el("desk-recent"),
+  const recent = el("desk-recent"),
     wire = el("desk-wire");
-  sectors.replaceChildren();
   recent.replaceChildren();
   wire.replaceChildren();
-  for (const s of data.sectors) {
-    const a = menuLink((window.PeerWeb ? "sector.html" : "/") + "?sector=" + encodeURIComponent(s.id), "sector-tile");
-    const top = node("div", "");
-    top.className = "tile-head";
-    const arrow = node("span", "↗");
-    arrow.setAttribute("aria-hidden", "true");
-    top.append(node("h3", s.name), arrow);
-    const tickers = node("div", "");
-    tickers.className = "ticker-list";
-    for (const t of s.tickers) tickers.append(node("span", t));
-    const stats = node("div", "");
-    stats.className = "tile-stats";
-    const value = node("b", percent(s.median));
-    value.className = s.median > 0 ? "pos" : s.median < 0 ? "neg" : "";
-    stats.append(value, node("span", "Median session return"));
-    const date = node(
-      "small",
-      s.close
-        ? s.close + " · " + s.priced + " / " + s.tickers.length + " priced"
-        : "Open watchlist to fetch prices.",
-    );
-    a.append(top, tickers, stats, date);
-    sectors.append(a);
-  }
   for (const r of data.recent) {
     const a = menuLink(
       "?id=" + encodeURIComponent(r.id) + "&ticker=" + encodeURIComponent(r.symbol),
@@ -108,7 +82,7 @@ function renderMenu(data) {
     wire.append(row);
   }
   if (!data.filings.length)
-    wire.append(node("p", "Refresh a watchlist to see its filings here."));
+    wire.append(node("p", "No recent filings available."));
   PeerUI.translate(el("desk-menu"));
 }
 async function showMenu() {

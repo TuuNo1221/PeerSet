@@ -1,5 +1,7 @@
 // UI copy in Traditional Chinese and Simplified Chinese, keyed by its English source.
 const messages = {
+  "Recent filings from the companies PeerSet tracks.": ["PeerSet 追蹤公司的近期申報文件。","PeerSet 跟踪公司的近期申报文件。"],
+  "No recent filings available.": ["暫無近期申報文件。","暂无近期申报文件。"],
   "Home": ["首頁","首页"],
   "PeerSet · Home": ["PeerSet · 首頁","PeerSet · 首页"],
   "Where would you like to start?": ["你想從哪裡開始？","你想从哪里开始？"],

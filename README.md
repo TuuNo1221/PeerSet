@@ -2,7 +2,7 @@
 
 **Compare two or three stocks you already have in mind.** Choose business fit, financial resilience or valuation to see the reason for a preference and what could change it. Try MU and SNDK to compare working memory with flash storage, then switch to resilience to see their cash cushions and FY2023 downturn evidence.
 
-The home page offers three starting points: compare a shortlist, research a single ticker, or explore a sector. The MU vs SNDK example opens a live comparison. Every shortlist includes a technical evaluation using the quote, 20-day and 50-day simple moving averages, and 14-day RSI from the same listing observation. Select **Which has a stronger price trend?** to make timing the main question. Missing or dated readings prevent a shortlist-wide timing verdict.
+The home page lets you compare a shortlist or research a single ticker. The MU vs SNDK example opens a live comparison. Every shortlist includes a technical evaluation using the quote, 20-day and 50-day simple moving averages, and 14-day RSI from the same listing observation. Select **Which has a stronger price trend?** to make timing the main question. Missing or dated readings prevent a shortlist-wide timing verdict.
 
 Business fit uses reviewed product descriptions for covered companies and industry classifications elsewhere. Resilience measures cash and short-term investments against bills due within one year. Price compares each stock with its own peers and tests whether the conclusion survives removing any one peer. Each company links to its single-stock research desk with charts, source evidence, an editable Excel workbook and a valuation slide.
 
@@ -14,7 +14,7 @@ Each result includes a one-year price overview for every listing, daily SMA(20),
 
 [Try PeerSet in your browser](https://tuuno1221.github.io/PeerSet/). The website runs ticker lookup and valuation in the browser and publishes dated sector watchlists. GitHub Pages builds directly from this repository. To preview locally, run `python website/build.py build/website` followed by `python -m http.server 8000 --directory build/website/public`.
 
-Open `/compare` for the research menu. Sector watchlists show the latest saved close, median session return and number of companies priced. Recent comparisons reopen the original valuation inputs. The filing wire links to the latest disclosures in the saved watchlists. Example tickers and watchlist shortcuts are available on the first visit.
+Open `/compare` for the research menu. Example tickers help you start a valuation. Recent comparisons reopen the original valuation inputs, and the filing wire links to company disclosures.
 
 Run `python -m peerset dashboard --open` for the home page. For single-stock research, select **Research desk**, enter a symbol and select **Find peers**. Try `JPM`, `BRK.B`, `NEXN`, or `0700.HK`. An exchange-qualified symbol such as `HKEX:700` selects the exact listing. Bare symbols prefer a US equity listing, then a primary listing. Ambiguous matches offer a choice. Coverage depends on the provider's listed common equities and depositary receipts.
 
