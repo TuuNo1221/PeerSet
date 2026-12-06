@@ -280,10 +280,18 @@ function mountPicks() {
     finally{busy=false; for(const input of inputs) input.readOnly=false; $("compare-picks").disabled=$("pick-example").disabled=false;}
   }
   form.onsubmit=submit;
-  $("pick-example").onclick=()=>{
+  function runMemoryExample(theme) {
     inputs[0].value="MU";inputs[1].value="SNDK";inputs[2].value="";
-    priority.value="business";themes.replaceChildren();form.requestSubmit();
-  };
-  if (args.get("example") === "memory") $("pick-example").click();
+    priority.value="business";themes.replaceChildren(new Option("",theme));form.requestSubmit();
+  }
+  $("pick-example").onclick=()=>runMemoryExample("working");
+  if (args.get("example") === "memory") runMemoryExample(args.get("theme")==="flash"?"flash":"working");
+  else if (args.has("symbols")) {
+    const symbols=args.get("symbols").trim().split(/[\s,，]+/).filter(Boolean);
+    if (symbols.length >= 2 && symbols.length <= inputs.length && symbols.every(s=>s.length<=40)) {
+      symbols.forEach((symbol,i)=>{inputs[i].value=symbol;});
+      form.requestSubmit();
+    } else status.textContent=PeerUI.text("Choose two or three different companies.");
+  }
 }
 if(typeof document!=="undefined") mountPicks();

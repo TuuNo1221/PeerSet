@@ -1,12 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-sector-route="/sector">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#2A5CE6"><title>PeerSet · Home</title>
+  <meta name="theme-color" content="#2A5CE6"><title>PeerSet · Compare stocks and research their peers</title>
+  <meta name="page-type" content="software"><meta name="site-kind" content="software">
+  <meta name="description" content="Compare two or three stocks by business fit, financial resilience, valuation and price trend. Research a single stock and export its peer valuation to Excel and PowerPoint.">
+  <link rel="canonical" href="https://tuuno1221.github.io/PeerSet/">
+  <meta property="og:type" content="website"><meta property="og:title" content="PeerSet · Compare stocks and research their peers">
+  <meta property="og:description" content="Compare your shortlist, see the evidence for each pick, and find out what could change the conclusion.">
+  <meta property="og:url" content="https://tuuno1221.github.io/PeerSet/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/TuuNo1221/PeerSet/main/examples/compare-picks.png">
+  <meta property="og:image:alt" content="PeerSet comparing Micron and Sandisk by business fit">
+  <meta name="twitter:card" content="summary_large_image">
   <script src="/messages.js"></script><script src="/preferences.js"></script>
   <link rel="stylesheet" href="/styles.css"><script src="/home.js" defer></script>
 </head>
 <body>
+  <a class="home-skip" href="#main">Skip to research tools</a>
   <header><div class="mast shell">
     <a class="brand" href="/" aria-current="page" aria-label="PeerSet home"><i class="sky-mark" aria-hidden="true"></i>PeerSet</a>
     <nav class="desk-nav" aria-label="Research navigation">
@@ -18,20 +28,41 @@
       <label><span>Theme</span><select id="theme" aria-label="Theme"><option value="system">System</option><option value="day">Day</option><option value="night">Night</option></select></label>
     </div>
   </div></header>
-  <main class="shell home-desk">
-    <h1>Where would you like to start?</h1>
-    <div class="home-routes">
-      <section class="panel home-feature">
-        <h2>I’m choosing between stocks</h2>
-        <p>Put two or three companies side by side. See what they sell, how their prices compare with peers, and whether recent trading supports your idea.</p>
-        <a class="primary home-action" href="/picks">Compare my picks</a>
-        <a class="home-example" href="/picks?example=memory">Try the MU vs SNDK example →</a>
+  <main class="shell home-desk" id="main">
+    <div class="home-hero">
+      <section class="home-intro">
+        <h1>Which stock fits your idea?</h1>
+        <p>Compare two or three companies on what they sell, how they handle a downturn, and what their share prices imply.</p>
+        <form class="home-search" action="/picks" method="get" id="home-shortlist">
+          <label for="home-symbols">Stocks to compare</label>
+          <div class="home-input-row"><input id="home-symbols" name="symbols" aria-describedby="home-hint" maxlength="124" placeholder="MU, SNDK" required autocapitalize="characters" autocomplete="off" spellcheck="false">
+            <button class="primary" type="submit">Compare my picks</button></div>
+          <small id="home-hint">Enter two or three tickers separated by commas or spaces.</small>
+        </form>
       </section>
-      <section class="panel home-route">
-        <h2>I have one company in mind</h2>
-        <p>Look up its ticker, see why its peers were chosen, and test how much one peer changes the valuation.</p>
-        <a href="/compare">Open research desk →</a>
+      <section class="home-preview" aria-labelledby="example-title">
+        <div class="preview-top"><span>Business fit example</span><span>NASDAQ</span></div>
+        <h2 id="example-title" translate="no">MU <span>vs</span> SNDK</h2>
+        <fieldset class="example-switch"><legend>Which trend do you believe in?</legend>
+          <label><input type="radio" name="example-theme" value="working" checked><span>AI working memory</span></label>
+          <label><input type="radio" name="example-theme" value="flash"><span>Flash storage</span></label>
+        </fieldset>
+        <div class="preview-answer" aria-live="polite">
+          <p id="example-verdict">Micron is the closer fit for AI working memory.</p>
+          <p id="example-evidence">Micron sells the fast working memory AI processors use. Sandisk focuses on storing data.</p>
+        </div>
+        <a class="home-example" href="/picks?example=memory" id="example-open">Open the full comparison →</a>
       </section>
     </div>
+    <section class="home-single">
+      <div><h2>Research one stock</h2>
+        <p>See its closest peers, swap a company, and download the valuation model.</p></div>
+      <form class="home-search" action="/compare" method="get">
+        <label for="home-ticker">Stock ticker</label>
+        <div class="home-input-row"><input id="home-ticker" name="ticker" placeholder="AAPL" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button type="submit">Find peers →</button></div>
+      </form>
+    </section>
+    <footer>PeerSet <a href="https://github.com/TuuNo1221/PeerSet">View on GitHub ↗</a></footer>
   </main>
 </body></html>

@@ -26,8 +26,12 @@ def page(name):
         text = text.replace('"/' + asset + '"', '"' + asset + '"')
     text = text.replace('href="/compare', 'href="desk.html').replace('action="/compare"', 'action="desk.html"')
     text = text.replace('href="/picks', 'href="picks.html').replace('href="/sector"', 'href="sector.html"')
+    text = text.replace('action="/picks"', 'action="picks.html"')
     text = text.replace('href="/?', 'href="sector.html?').replace('href="/"', 'href="index.html"')
-    text = text.replace('</head>', '  <script src="web.js"></script>\n  </head>')
+    if name == "home.html":
+        text = text.replace('data-sector-route="/sector"', 'data-sector-route="sector.html"')
+    else:
+        text = text.replace('</head>', '  <script src="web.js"></script>\n  </head>')
     if name == "index.html":
         start = text.index('<label class="auto"')
         end = text.index('</button>', start) + len('</button>')
