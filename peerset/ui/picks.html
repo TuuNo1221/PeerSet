@@ -29,25 +29,36 @@
         <label><span>Second stock</span><input name="stock" required placeholder="SNDK" maxlength="40" autocomplete="off" spellcheck="false"></label>
         <label><span>Third stock (optional)</span><input name="stock" placeholder="—" maxlength="40" autocomplete="off" spellcheck="false"></label>
       </div>
-      <label class="pick-question"><span>What matters most to you?</span>
-        <select id="priority">
-          <option value="price">Am I paying too much?</option>
-          <option value="business">Which company fits my idea?</option>
-          <option value="risk">Which could weather a bad year?</option>
-          <option value="technical">Which has a stronger price trend?</option>
-        </select>
-      </label>
       <div class="pick-actions"><button class="primary" id="compare-picks">Compare my picks</button>
         <button type="button" class="pick-example" id="pick-example">Try MU vs SNDK</button></div>
     </form>
     <p id="pick-status" role="status"></p><div id="pick-choices" class="detail-links"></div>
     <section id="pick-result" hidden aria-label="Comparison result">
-      <label id="theme-line" class="pick-question" hidden><span>Which trend do you believe in?</span><select id="business-theme"></select></label>
+      <section class="panel pick-overview" aria-labelledby="overview-title">
+        <h2 id="overview-title" tabindex="-1">How your picks compare</h2>
+        <label id="theme-line" class="pick-question"><span id="theme-question">Which trend do you believe in?</span><select id="business-theme"></select></label>
+        <div class="overview-findings" aria-live="polite">
+          <section><h3 id="fit-label">Business fit</h3><p id="overview-fit"></p><a id="fit-why" aria-labelledby="fit-why fit-label" href="#pick-evidence" data-lens="business">Show me why</a></section>
+          <section><h3 id="price-label">What the price says</h3><p id="overview-price"></p><a id="price-why" aria-labelledby="price-why price-label" href="#pick-evidence" data-lens="price">Show me why</a></section>
+          <section><h3 id="strength-label">Financial strength</h3><p id="overview-strength"></p><a id="strength-why" aria-labelledby="strength-why strength-label" href="#pick-evidence" data-lens="risk">Show me why</a></section>
+          <section><h3 id="watch-label">Main risk and what to watch</h3><p id="overview-watch"></p><a id="watch-link" aria-labelledby="watch-link watch-label" href="#pick-evidence" data-lens="business">Show me why</a></section>
+        </div>
+        <a href="#timing-title" data-lens="technical">Check the price trend →</a>
+      </section>
+      <details id="pick-details"><summary>Explore the evidence</summary>
+      <label class="pick-question"><span>Evidence to review</span>
+        <select id="priority">
+          <option value="business">Which company fits my idea?</option>
+          <option value="price">Am I paying too much?</option>
+          <option value="risk">Which could weather a bad year?</option>
+          <option value="technical">Which has a stronger price trend?</option>
+        </select>
+      </label>
       <article class="panel pick-verdict" aria-live="polite"><h2 id="pick-headline" tabindex="-1"></h2><p id="pick-reason"></p>
         <h3>What could change this?</h3><p id="pick-counter"></p></article>
-      <h2>How the companies compare</h2><div id="pick-evidence"></div>
+      <h2>How the companies compare</h2><div id="pick-evidence" tabindex="-1"></div>
       <section class="pick-technicals" aria-labelledby="timing-title">
-        <h2 id="timing-title">Technical evaluation</h2>
+        <h2 id="timing-title" tabindex="-1">Technical evaluation</h2>
         <p id="timing-summary"></p>
         <div id="timing-cards"></div>
         <details class="technical-method"><summary>How to read these indicators</summary>
@@ -56,6 +67,7 @@
           <a href="https://www.tradingview.com/support/solutions/43000502338-relative-strength-index-rsi/" target="_blank" rel="noopener noreferrer">RSI methodology ↗</a>
         </details>
       </section>
+      </details>
     </section>
     <footer>PeerSet <a href="/compare">Research one stock →</a></footer>
   </main>

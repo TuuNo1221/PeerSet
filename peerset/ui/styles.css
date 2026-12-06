@@ -1012,6 +1012,13 @@ select {
 .pick-company > small:not(:first-child) { margin-top: 1rem; }
 .pick-links { margin-top: .75rem; }
 .picks-desk footer { margin-top: 2rem; }
+.pick-overview { margin: 1rem 0; }
+.pick-overview > h2 { margin-top: 0; }
+.overview-findings section { display: grid; grid-template-columns: minmax(8rem, .8fr) minmax(0, 2.5fr) auto; gap: 1rem; align-items: baseline; border-top: 1px solid var(--line); padding: .85rem 0; }
+.overview-findings h3, .overview-findings p { margin: 0; font-size: 1rem; line-height: 1.5; }
+.pick-overview a { color: var(--link); }
+#pick-details > summary { cursor: pointer; font-size: 1.05rem; font-weight: 650; padding: .65rem 0; }
+@media (max-width: 680px) { .overview-findings section { grid-template-columns: 1fr; gap: .3rem; } }
 .home-desk { padding-block: clamp(32px, 7vw, 96px) 12px; }
 .home-skip { position: absolute; inset: 4px auto auto 8px; z-index: 4; padding: 10px; color: var(--ink); background: var(--paper); transform: translateY(-150%); }
 .home-skip:focus { transform: none; }

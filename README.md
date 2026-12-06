@@ -1,6 +1,6 @@
 # PeerSet
 
-Compare two or three stocks you already have in mind. PeerSet explains which business fits your idea, how each company could handle a bad year, and whether its valuation and price trend support the choice.
+Compare two or three stocks you already have in mind. **How your picks compare** brings business fit, valuation, financial strength and one risk to watch into a single summary. Select **Show me why** beside any conclusion for the figures and sources, or open the technical evaluation to compare price trends.
 
 **[Open the web app](https://tuuno1221.github.io/PeerSet/)** · [Try MU vs SNDK](https://tuuno1221.github.io/PeerSet/picks.html?example=memory) · [Research one ticker](https://tuuno1221.github.io/PeerSet/desk.html)
 

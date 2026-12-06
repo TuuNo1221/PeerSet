@@ -30,6 +30,25 @@ test("the two memory businesses switch order with the actual product thesis",()=
   assert.match(decide(r.reverse(),"business","flash",now)[0],/Sandisk/);
   assert.match(decide([stock("A",[]),stock("B",[])],"business","industry:Semiconductors",now)[0],/cannot separate/);
 });
+test("overview reconciles business fit with price and cash using the same snapshot",()=>{
+  const overview=vm.runInNewContext(code+"\nassessShortlist",{PeerUI:{locale:"en",text:s=>s}});
+  const mu=stock("MU",[80,85,90,95],{cash:200});
+  const sandisk=stock("SNDK",[125,120,129,131]);
+  const a=overview([mu,sandisk],"working",now);
+  assert.equal(a.business[3],mu.issuer.symbol);
+  assert.match(a.priceLine,/SNDK/);
+  assert.match(a.strengthLine,/MU also/);
+  assert.equal(a.watchLens,"price");
+  assert.match(a.watch,/next earnings/);
+  const b=overview([mu,sandisk],"flash",now);
+  assert.match(b.priceLine,/SNDK also/);
+  assert.match(b.strengthLine,/MU has/);
+  assert.match(b.watch,/selling prices/);
+  const none=overview([mu,sandisk],"",now+365*86400000);
+  assert.equal(none.business[3],undefined);
+  assert.match(none.priceLine,/too little/);
+  assert.match(none.strengthLine,/no reliable/);
+});
 test("resilience uses cash coverage and declines unsupported comparisons",()=>{
   const a=stock("A",[],{cash:0}), b=stock("B",[]);
   assert.match(decide([a,b],"risk","",now)[0],/^B has/);
