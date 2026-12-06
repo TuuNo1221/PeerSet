@@ -188,39 +188,7 @@ function renderSales(report) {
   el("sales-detail").textContent = PeerUI.text(`The quote implies sales of ${format(sales)} ${firm.currency} per share at a current price/sales ratio of ${ratio(current)}. Higher margins or faster growth can justify paying more for the same sales.`);
 }
 
-function renderEarnings(firm) {
-  const form = el("earnings-inputs");
-  const pe = firm.multiples?.price_earnings_ttm;
-  const available = Number.isFinite(pe) && pe > 0 && Number.isFinite(firm.price) && firm.price > 0;
-  el("earnings-case-body").hidden = !available;
-  if (!available) {
-    el("earnings-source").textContent = PeerUI.text("This scenario needs positive trailing earnings and a usable share price.");
-    return;
-  }
-  const eps = firm.price / pe;
-  const money = n => [format(n), firm.currency].filter(Boolean).join(" ");
-  el("earnings-source").textContent = PeerUI.text(
-    `Starting earnings per share: ${money(eps)} over the last 12 months, using the quote from ${when(firm.quoted_at)}.`);
-  const valid = form.checkValidity();
-  const growth = form.elements.growth.valueAsNumber / 100;
-  const multiple = form.elements.multiple.valueAsNumber;
-  const required = form.elements.requiredReturn.valueAsNumber / 100;
-  const future = eps * (1 + growth) ** 3 * multiple;
-  const discount = (1 + required) ** 3;
-  el("future-price").textContent = valid ? money(future) : "—";
-  el("discount-price").textContent = valid ? money(future / discount) : "—";
-  const neededEPS = firm.price * discount / multiple;
-  const neededGrowth = 100 * (Math.cbrt(neededEPS / eps) - 1);
-  el("earnings-hurdle").textContent = PeerUI.text(valid
-    ? `To earn your required return from the displayed quote, year-three earnings must reach ${money(neededEPS)} per share. That implies annual earnings growth of ${format(neededGrowth)}%.`
-    : "Enter a number within the allowed range for each assumption.");
-}
-
-el("earnings-inputs").oninput = () => { if (displayed) renderEarnings(displayed.issuer); };
-el("earnings-inputs").onsubmit = event => event.preventDefault();
-
 function render(r) {
-  if (displayed?.issuer.symbol !== r.issuer.symbol) el("earnings-inputs").reset();
   displayed = r;
   el("desk-menu").hidden = true;
   const firm = r.issuer,
@@ -234,7 +202,6 @@ function render(r) {
     ". Listing quotes may have different timestamps.";
   el("quote").textContent = format(firm.price) + " " + unit;
   el("count").textContent = String(r.peers.length);
-  renderEarnings(firm);
   renderSales(r);
   el("median").textContent = ratio(base?.median);
   el("implied").textContent = base ? format(base.price) + " " + unit : "—";

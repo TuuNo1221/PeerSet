@@ -105,32 +105,12 @@
           <div><small>Price at the peer multiple</small><strong id="implied"></strong></div>
           <div><small>Selected peers</small><strong id="count"></strong></div>
         </section>
-        <section class="panel earnings-case" aria-labelledby="sales-title">
+        <section class="panel sales-valuation" aria-labelledby="sales-title">
           <h2 id="sales-title">What price do current sales support?</h2>
           <p><strong id="sales-estimate"></strong></p>
           <p id="sales-basis"></p>
           <p id="sales-detail"></p>
           <a id="sales-history" hidden href="https://stockanalysis.com/stocks/amd/financials/ratios/" target="_blank" rel="noopener noreferrer">Historical multiples ↗</a>
-        </section>
-        <section class="panel earnings-case" aria-labelledby="earnings-title">
-          <h2 id="earnings-title">What could the stock be worth in three years?</h2>
-          <p id="earnings-source"></p>
-          <div id="earnings-case-body">
-            <p>Try your own assumptions about profit growth and what investors might pay for each unit of profit in year three. The starting values are examples.</p>
-            <form id="earnings-inputs" class="peer-controls">
-              <label><span>Annual earnings growth (%)</span><input type="number" name="growth" value="15" min="-99" max="300" step="any" required /></label>
-              <label><span>Year-three price / earnings (×)</span><input type="number" name="multiple" value="25" min="0.1" max="500" step="any" required /></label>
-              <label><span>Annual return you require (%)</span><input type="number" name="requiredReturn" value="10" min="0" max="100" step="any" required /></label>
-            </form>
-            <div class="earnings-results" aria-live="polite">
-              <div><span>Possible price in year three</span><strong id="future-price"></strong></div>
-              <div><span>Price today for your required return</span><strong id="discount-price"></strong></div>
-              <p id="earnings-hurdle"></p>
-            </div>
-            <details class="technical-method"><summary>How this scenario works</summary>
-              <p>Trailing earnings per share come from the quote divided by its trailing P/E. Earnings grow at your chosen rate for three years. Multiply year-three earnings by your chosen P/E, then discount that price for three years at your required return. This price-only scenario excludes dividends.</p>
-            </details>
-          </div>
         </section>
         <section class="panel compare-panel">
           <div class="panelhead">
