@@ -990,6 +990,11 @@ select {
 .peer-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; margin-top: .8rem; }
 .peer-controls label { display: grid; gap: .3rem; min-width: 0; max-width: 100%; }
 .peer-controls select { width: 100%; padding: .5rem; }
+.earnings-case { margin-bottom: 1rem; }
+.earnings-case .peer-controls input { max-width: 100%; width: 9rem; padding: .5rem; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--ink); font: inherit; }
+.earnings-results { display: flex; flex-wrap: wrap; gap: .6rem 2rem; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.earnings-results strong { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.earnings-results p { flex-basis: 100%; }
 #peer-thesis, .valuation-context { max-width: 78ch; line-height: 1.55; }
 #peer-feedback:empty, #peer-delta:empty { display: none; }
 .picks-desk { max-width: 1040px; }
