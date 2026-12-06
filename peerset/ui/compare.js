@@ -162,6 +162,32 @@ async function revise(report, symbols) {
   }
 }
 
+function renderSales(report) {
+  const firm = report.issuer;
+  const age = Date.now() - Date.parse(firm.quoted_at);
+  const current = firm.multiples?.price_sales_current;
+  const historical = firm.symbol === "NASDAQ:AMD" && Date.parse(firm.quoted_at) >= Date.UTC(2026, 2, 1);
+  // AMD fiscal year-end P/S, FY2021 through FY2025, from the linked annual ratios table.
+  const sample = historical ? [10.74, 4.43, 10.50, 7.88, 10.11] :
+    report.peers.map(p => p.multiples?.price_sales_current).filter(n => Number.isFinite(n) && n > 0);
+  el("sales-history").hidden = !historical;
+  el("sales-detail").textContent = "";
+  if (!(age >= -300000 && age <= 7 * 86400000 && current > 0 && firm.price > 0 && sample.length >= 2) || firm.sector === "Finance") {
+    el("sales-estimate").textContent = "—";
+    el("sales-basis").textContent = PeerUI.text("A sales valuation needs a recent quote and usable sales multiples for a nonfinancial business.");
+    return;
+  }
+  sample.sort((a,b) => a-b);
+  const middle = Math.floor(sample.length / 2);
+  const median = (sample[middle] + sample[Math.floor((sample.length-1)/2)]) / 2;
+  const sales = firm.price / current;
+  el("sales-estimate").textContent = format(sales * median) + " " + firm.currency;
+  el("sales-basis").textContent = PeerUI.text(historical
+    ? `Based on AMD’s median year-end price/sales ratio of ${ratio(median)} over FY2021–2025.`
+    : `Based on the median price/sales ratio of ${ratio(median)} across ${sample.length} selected peers with usable data.`);
+  el("sales-detail").textContent = PeerUI.text(`The quote implies sales of ${format(sales)} ${firm.currency} per share at a current price/sales ratio of ${ratio(current)}. Higher margins or faster growth can justify paying more for the same sales.`);
+}
+
 function renderEarnings(firm) {
   const form = el("earnings-inputs");
   const pe = firm.multiples?.price_earnings_ttm;
@@ -209,6 +235,7 @@ function render(r) {
   el("quote").textContent = format(firm.price) + " " + unit;
   el("count").textContent = String(r.peers.length);
   renderEarnings(firm);
+  renderSales(r);
   el("median").textContent = ratio(base?.median);
   el("implied").textContent = base ? format(base.price) + " " + unit : "—";
   el("basis").textContent = base

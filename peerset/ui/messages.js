@@ -1,5 +1,11 @@
 // UI copy in Traditional Chinese and Simplified Chinese, keyed by its English source.
 const messages = {
+  "What price do current sales support?": ["按目前營收推算的股價是多少？","按目前营收推算的股价是多少？"],
+  "Historical multiples ↗": ["歷史估值倍數 ↗","历史估值倍数 ↗"],
+  "A sales valuation needs a recent quote and usable sales multiples for a nonfinancial business.": ["營收估值適用於非金融企業，需要近期報價及可用的市銷率。","营收估值适用于非金融企业，需要近期报价及可用的市销率。"],
+  "Based on AMD’s median year-end price/sales ratio of {0} over FY2021–2025.": ["採用 AMD 2021 至 2025 財年年底市銷率的中位數 {0}。","采用 AMD 2021 至 2025 财年年底市销率的中位数 {0}。"],
+  "Based on the median price/sales ratio of {0} across {1} selected peers with usable data.": ["採用 {1} 家有可用資料的同業市銷率中位數 {0}。","采用 {1} 家有可用数据的同行市销率中位数 {0}。"],
+  "The quote implies sales of {0} per share at a current price/sales ratio of {1}. Higher margins or faster growth can justify paying more for the same sales.": ["按目前市銷率 {1} 及報價推算，每股營收為 {0}。利潤率較高或增長較快，可能支持較高估值。","按目前市销率 {1} 及报价推算，每股营收为 {0}。利润率较高或增长较快，可能支持较高估值。"],
   "Price at the peer multiple": ["按同業倍數推算的股價","按同业倍数推算的股价"],
   "What could the stock be worth in three years?": ["三年後股價可能是多少？","三年后股价可能是多少？"],
   "Try your own assumptions about profit growth and what investors might pay for each unit of profit in year three. The starting values are examples.": ["試著調整獲利成長率，以及第三年投資者願意為每一元獲利付多少錢。初始數值僅供示範。","试着调整盈利增长率，以及第三年投资者愿意为每一元盈利付多少钱。初始数值仅供示范。"],
